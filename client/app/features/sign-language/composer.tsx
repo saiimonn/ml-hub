@@ -74,10 +74,18 @@ export default function Composer() {
       <section className="panel">
         <div className={styles.row}>
           <h2 className="panel-heading">Camera</h2>
-          <button className={styles.primary} onClick={running ? stop : start}>
+          <button
+            className={styles.primary}
+            aria-describedby="camera-letters"
+            onClick={running ? stop : start}
+          >
             {running ? "Stop camera" : "Start camera"}
           </button>
         </div>
+        <p id="camera-letters" className="mb-4">
+          The camera reads 24 static letters. Use the keys below for J and Z,
+          which require motion.
+        </p>
         <div className={styles.camera}>
           <video
             muted
@@ -154,10 +162,6 @@ export default function Composer() {
             </button>
           ))}
         </div>
-        <p>
-          The camera recognizes 24 static ASL letters. Use the keys for J and Z,
-          which require motion, or to correct a letter.
-        </p>
       </section>
     </div>
   );

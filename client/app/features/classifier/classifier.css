@@ -87,9 +87,29 @@
   & button {
     min-height: 44px;
   }
-  @media (max-width: 650px) {
+  @media (width < 64rem) {
     & [aria-label="Project name"] {
-      flex-basis: 100%;
+      min-width: 0;
+    }
+    & :is(.live-preview, .gesture-preview:has([data-active="true"])) {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: var(--background);
+      padding-block: 0.5rem;
+    }
+    & :is(.live-preview, .gesture-preview:has([data-active="true"])) + section :is(button, input) {
+      scroll-margin-top: calc(28dvh + 9rem);
+    }
+    @media (max-height: 540px) {
+      & :is(.live-preview, .gesture-preview:has([data-active="true"])) {
+        position: static;
+      }
+    }
+  }
+  @media (max-width: 650px) {
+    & article {
+      padding: 1rem;
     }
     & button {
       padding: 0.55rem 0.7rem;

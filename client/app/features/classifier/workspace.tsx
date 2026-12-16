@@ -18,6 +18,7 @@ export default function Workspace() {
   const [status, setStatus] = useState<"saving" | "saved" | "failed">("saved");
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
+  const [projectsOpen, setProjectsOpen] = useState(false);
   const db = useRef<IDBDatabase | null>(null);
   const file = useRef<HTMLInputElement>(null);
   const latest = useRef(0);
@@ -133,9 +134,9 @@ export default function Workspace() {
     <fieldset className="classifier" disabled={!!busy}>
       <section
         aria-label="Project controls"
-        className="mb-8 space-y-3 border-b border-neutral-300 pb-5 dark:border-neutral-700"
+        className="mb-4 space-y-2 border-b border-neutral-300 pb-4 lg:mb-8 lg:space-y-3 lg:pb-5 dark:border-neutral-700"
       >
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex items-center gap-2 lg:gap-3">
           <input
             aria-label="Project name"
             placeholder="Project name"
@@ -143,56 +144,73 @@ export default function Workspace() {
             value={project.name}
             onChange={(e) => save({ ...project, name: e.target.value })}
           />
-          <select
-            aria-label="Saved projects"
-            value=""
-            className="max-w-52 rounded-lg border border-neutral-400 bg-background px-3 py-3"
-            disabled={saving || !list.length}
-            onChange={(e) => change("open", e.target.value)}
+          <button
+            className="lg:hidden"
+            aria-controls="project-actions"
+            aria-expanded={projectsOpen}
+            onClick={() => setProjectsOpen(!projectsOpen)}
           >
-            <option value="" disabled>
-              Saved projects ({list.length})
-            </option>
-            {list.map((p) => (
-              <option key={p.id} value={p.id} disabled={p.id === project.id}>
-                {p.name || "Untitled"} · {new Date(p.savedAt).toLocaleString()}
+            Projects {projectsOpen ? "−" : "+"}
+          </button>
+          <div
+            id="project-actions"
+            className={
+              projectsOpen
+                ? "flex w-full flex-wrap gap-2 lg:contents"
+                : "hidden lg:contents"
+            }
+          >
+            <select
+              aria-label="Saved projects"
+              value=""
+              className="max-w-52 rounded-lg border border-neutral-400 bg-background px-3 py-3"
+              disabled={saving || !list.length}
+              onChange={(e) => change("open", e.target.value)}
+            >
+              <option value="" disabled>
+                Saved projects ({list.length})
               </option>
-            ))}
-          </select>
-          <button disabled={saving} onClick={() => change("new")}>
-            New project
-          </button>
-          <input
-            ref={file}
-            hidden
-            type="file"
-            accept=".zip,application/zip"
-            onChange={(e) => {
-              const zip = e.target.files?.[0];
-              e.target.value = "";
-              if (zip) void change("import", undefined, zip);
-            }}
-          />
-          <button disabled={saving} onClick={() => file.current?.click()}>
-            Import project
-          </button>
-          <button
-            onClick={() => {
-              try {
-                exportProject(project);
-              } catch {
-                setError("Couldn’t export. Projects must be under 64 MB.");
-              }
-            }}
-          >
-            Export project
-          </button>
-          <button
-            disabled={saving || !list.some((p) => p.id === project.id)}
-            onClick={() => change("delete")}
-          >
-            Delete
-          </button>
+              {list.map((p) => (
+                <option key={p.id} value={p.id} disabled={p.id === project.id}>
+                  {p.name || "Untitled"} · {new Date(p.savedAt).toLocaleString()}
+                </option>
+              ))}
+            </select>
+            <button disabled={saving} onClick={() => change("new")}>
+              New project
+            </button>
+            <input
+              ref={file}
+              hidden
+              type="file"
+              accept=".zip,application/zip"
+              onChange={(e) => {
+                const zip = e.target.files?.[0];
+                e.target.value = "";
+                if (zip) void change("import", undefined, zip);
+              }}
+            />
+            <button disabled={saving} onClick={() => file.current?.click()}>
+              Import project
+            </button>
+            <button
+              onClick={() => {
+                try {
+                  exportProject(project);
+                } catch {
+                  setError("Couldn’t export. Projects must be under 64 MB.");
+                }
+              }}
+            >
+              Export project
+            </button>
+            <button
+              disabled={saving || !list.some((p) => p.id === project.id)}
+              onClick={() => change("delete")}
+            >
+              Delete
+            </button>
+          </div>
         </div>
         <div className="flex flex-wrap justify-between gap-2 text-sm">
           <span role="status">
@@ -205,7 +223,9 @@ export default function Workspace() {
                     ? "Saved in this browser"
                     : "Changes save in this browser")}
           </span>
-          <p>Project ZIPs include training photos.</p>
+          <p className={projectsOpen ? "" : "hidden lg:block"}>
+            Project ZIPs include training photos.
+          </p>
         </div>
         {error && <div role="alert">{error}</div>}
       </section>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Camera from "./camera";
 import { type Gesture, minimum, predict, train } from "./model";
 import "../classifier/classifier.css";
@@ -10,6 +10,7 @@ function gesture(id: number): Gesture {
 }
 
 export default function GestureClassifier() {
+  const preview = useRef<HTMLElement>(null);
   const [groups, setGroups] = useState([gesture(1), gesture(2)]);
   const [sample, setSample] = useState<number[] | null>(null);
   const [centers, setCenters] = useState<number[][] | null>(null);
@@ -29,7 +30,46 @@ export default function GestureClassifier() {
   const missing = groups.some((g) => g.samples.length < minimum);
   const result = centers && sample ? predict(centers, sample) : null;
   return (
-    <div className="classifier grid items-start gap-8 lg:grid-cols-2">
+    <div className="classifier grid items-start gap-5 lg:grid-cols-2 lg:gap-8">
+      <section
+        ref={preview}
+        tabIndex={-1}
+        aria-label="Gesture preview"
+        className={`space-y-3 lg:sticky lg:top-5 lg:order-last lg:space-y-4 ${centers ? "" : "gesture-preview"}`}
+      >
+        <Camera update={setSample} />
+        {centers && (
+          <>
+            <h2 className="break-words">
+              {!result
+                ? "Waiting for a hand"
+                : result.match === null
+                  ? "No clear match"
+                  : groups[result.match].name}
+            </h2>
+            {groups.map((g, i) => (
+              <div key={g.id}>
+                <div className="flex justify-between gap-4">
+                  <span className="break-all">{g.name}</span>
+                  <strong className="tabular-nums">
+                    {result ? Math.round(result.scores[i] * 100) + "%" : "—"}
+                  </strong>
+                </div>
+                <div className="mt-1 h-2 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
+                  <div
+                    className="h-full rounded-full bg-[var(--accent)]"
+                    style={{ width: (result?.scores[i] ?? 0) * 100 + "%" }}
+                  />
+                </div>
+              </div>
+            ))}
+            <p>
+              Scores compare your trained poses. Editing samples or labels
+              clears the model for retraining.
+            </p>
+          </>
+        )}
+      </section>
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <h2>Training examples</h2>
@@ -42,8 +82,8 @@ export default function GestureClassifier() {
           </button>
         </div>
         <p>
-          Start the camera. Name each pose and capture at least {minimum}{" "}
-          examples. Vary the angle slightly and use the same hand throughout.
+          Capture at least {minimum} samples per gesture with the same hand.
+          Leaving this page clears your samples.
         </p>
         {groups.map((group) => (
           <article key={group.id} className="space-y-4">
@@ -99,49 +139,22 @@ export default function GestureClassifier() {
         <button
           className="primary w-full"
           disabled={invalid || missing || !!centers}
-          onClick={() => setCenters(train(groups))}
+          onClick={() => {
+            setCenters(train(groups));
+            preview.current?.focus();
+          }}
         >
           {centers ? "Model trained" : "Train model"}
         </button>
         <p>
           {invalid
             ? "Give each gesture a unique name."
-            : "Only hand landmarks are collected. Leaving this page clears your samples."}
+            : missing
+              ? `Each gesture needs ${minimum} samples before training.`
+              : centers
+                ? "Show a trained gesture to test it."
+                : "Ready to train."}
         </p>
-      </section>
-      <section className="space-y-4 lg:sticky lg:top-5">
-        <Camera update={setSample} />
-        {centers && (
-          <>
-            <h2 className="break-words">
-              {!result
-                ? "Waiting for a hand"
-                : result.match === null
-                  ? "No clear match"
-                  : groups[result.match].name}
-            </h2>
-            {groups.map((g, i) => (
-              <div key={g.id}>
-                <div className="flex justify-between gap-4">
-                  <span className="break-all">{g.name}</span>
-                  <strong className="tabular-nums">
-                    {result ? Math.round(result.scores[i] * 100) + "%" : "—"}
-                  </strong>
-                </div>
-                <div className="mt-1 h-2 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
-                  <div
-                    className="h-full rounded-full bg-[var(--accent)]"
-                    style={{ width: (result?.scores[i] ?? 0) * 100 + "%" }}
-                  />
-                </div>
-              </div>
-            ))}
-            <p>
-              Scores compare your trained poses. Editing samples or labels
-              clears the model for retraining.
-            </p>
-          </>
-        )}
       </section>
     </div>
   );

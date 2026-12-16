@@ -155,7 +155,10 @@ export default function Camera({
           {active ? "Stop camera" : "Start camera"}
         </button>
       </div>
-      <div className="relative grid aspect-video place-items-center rounded-xl bg-neutral-100 dark:bg-neutral-900">
+      <div
+        data-active={active}
+        className="relative grid aspect-video max-h-[28dvh] w-full place-items-center rounded-xl bg-neutral-100 max-lg:data-[active=false]:hidden lg:max-h-none dark:bg-neutral-900"
+      >
         <video
           muted
           playsInline
@@ -169,6 +172,7 @@ export default function Camera({
         {!active && <p>Camera off</p>}
       </div>
       <p role="status">{message}</p>
+      {!active && <p className="text-sm">Only hand landmarks are collected.</p>}
     </>
   );
 }
