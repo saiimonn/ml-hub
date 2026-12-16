@@ -30,6 +30,8 @@ Reuse an existing virtual environment by starting at the activation step inside 
 
 ## Where to make changes
 
+- **Guided visualizers** — Reuse the lesson layout under `client/app/features/algorithms/`. Register the tool in `algorithms` in the model catalog and cover the initial control in `client/e2e/pages.spec.mjs`. Add a dedicated interaction test and deterministic unit tests for the calculations.
+
 - **Browser models** — Add a dedicated route under `client/app/(pages)/models/`, keep model logic in `client/app/features/`, and register its task and inputs in `localModels` in `features/models-page/catalog.ts`. Add a preview in `preview.tsx`. The same catalog exports the featured Workbench list as `examples`.
 - **API models** — Implement the model in `server/app/ml/` and update both `MODEL_METADATA` and `MODEL_REGISTRY` in `server/app/services/registry.py`. The file `ml/image_classifier.py` contains the edge detector. The trainable image classifier lives in `client/app/features/classifier/`.
 - **Inference** — Trace requests from `client/app/(pages)/models/[id]/page.tsx` through `server/app/routes/models.py` to `services/model_service.py`. The endpoint `POST /api/models/{model_id}/infer` accepts multipart field `file`. Color detection also requires a hex color in `data`. Keep the Pydantic schema, client types and output components in sync.

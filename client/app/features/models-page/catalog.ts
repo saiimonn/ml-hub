@@ -6,7 +6,46 @@ export const views = {
 };
 export type View = keyof typeof views;
 
+export const algorithms = [
+  {
+    id: "linear-regression",
+    name: "Linear regression",
+    description: "Move a point and see what pulls the fitted line off course",
+    inputs: ["Points"],
+    category: "trainable",
+  },
+  {
+    id: "gradient-descent",
+    name: "Gradient descent",
+    description: "Follow an optimizer down a 3D loss surface",
+    inputs: ["Parameters"],
+    category: "analytical",
+  },
+  {
+    id: "knn",
+    name: "K-nearest neighbors",
+    description: "Move a query and see its nearest neighbors vote",
+    inputs: ["Points"],
+    category: "analytical",
+  },
+  {
+    id: "k-means",
+    name: "K-means clustering",
+    description: "Watch points form clusters as their centers move",
+    inputs: ["Points"],
+    category: "trainable",
+  },
+  {
+    id: "random-forest",
+    name: "Random forest",
+    description: "Compare one tree with a vote across many trees",
+    inputs: ["CSV"],
+    category: "trainable",
+  },
+];
+
 export const localModels = [
+  ...algorithms.map(item => ({ ...item, visualize: true })),
   {
     id: "network-playground",
     name: "Neural network playground",

@@ -4,6 +4,11 @@ import { promisify } from "node:util";
 
 // The catalog assertion below makes adding a model without a smoke check fail.
 const models = {
+  "random-forest": ["Random forest", "Resample trees"],
+  "k-means": ["K-means clustering", "Run"],
+  "knn": ["K-nearest neighbors", "Reset example"],
+  "linear-regression": ["Linear regression", "Add outlier"],
+  "gradient-descent": ["Gradient descent", "Start descent"],
   "network-playground": ["Neural network playground", "Start training"],
   "audio-classifier": ["Audio classifier", "Train model"],
   "decision-tree": ["Decision tree", "Train tree"],
@@ -45,6 +50,14 @@ for (const [id, [title, control]] of Object.entries(models)) {
     await open(page, "/models/" + id, title);
     const action = button(page, control);
     await expect(action).toBeVisible();
+    if (["random-forest", "k-means", "knn", "linear-regression", "gradient-descent"].includes(id)) {
+      const guide = page.getByText("How it works and when to use it", { exact: true });
+      await guide.click();
+      for (const name of ["How it works", "Best uses", "Limitations", "Try this"]) {
+        await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
+      }
+      await guide.click();
+    }
     if (control === "Run model") {
       await expect(page.getByText("Choose a photo", { exact: false }).first()).toBeVisible();
       await expect(page.locator('input[type="file"]')).toBeEnabled();
@@ -93,14 +106,15 @@ test("home, catalog coverage and compatible filters", async ({ page }) => {
     await expect(links).toHaveCount(titles.length);
     for (const title of titles) await expect(links.filter({ hasText: title })).toHaveCount(1);
   }
-  for (const [input, title] of [
-    ["Points", "Neural network playground"],
-    ["CSV", "Decision tree"],
-    ["Audio", "Audio classifier"],
+  for (const [input, titles] of [
+    ["Points", ["Neural network playground", "Linear regression", "K-means clustering", "K-nearest neighbors"]],
+    ["CSV", ["Decision tree", "Random forest"]],
+    ["Parameters", ["Gradient descent"]],
+    ["Audio", ["Audio classifier"]],
   ]) {
     await page.getByLabel("Filter by input").selectOption(input);
-    await expect(links).toHaveCount(1);
-    await expect(links).toContainText(title);
+    await expect(links).toHaveCount(titles.length);
+    for (const title of titles) await expect(links.getByRole("heading", { name: title, exact: true })).toHaveCount(1);
   }
 });
 

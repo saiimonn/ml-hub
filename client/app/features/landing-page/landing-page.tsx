@@ -16,10 +16,10 @@ const features = [
       "Start with two chimes, then try an audio clip of your own.",
   },
   {
-    id: "decision-tree",
-    title: "Trace a decision",
+    id: "visualize",
+    title: "Explore algorithms",
     description:
-      "Choose a table and follow each rule from the first split to a prediction.",
+      "Move a point, follow a gradient or compare votes across a forest of trees.",
   },
 ];
 const steps = [

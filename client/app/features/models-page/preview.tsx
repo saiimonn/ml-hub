@@ -104,6 +104,84 @@ function Hand({ letter }: { letter: boolean }) {
 }
 
 export default function Preview({ id }: { id: string }) {
+  if (id === "linear-regression")
+    return (
+      <svg className={styles.graph} viewBox="0 0 240 192" aria-hidden="true">
+        <rect width="240" height="192" fill="#172425" />
+        <path d="M22 22V171H220" stroke="#628784" strokeWidth="2" fill="none" />
+        <path d="M24 153L216 33" stroke="#87decd" strokeWidth="4" />
+        {[[42, 113], [63, 148], [85, 100], [110, 120], [125, 59], [146, 92], [169, 34], [195, 68]].map(([x,y]) => (
+          <g key={x}>
+            <line x1={x} y1={y} x2={x} y2={168 - x * 0.625} stroke="#e1d3ff" strokeWidth="2" strokeDasharray="3 2" />
+            <circle cx={x} cy={y} r="7" fill="#c0a0ff" />
+          </g>
+        ))}
+      </svg>
+    );
+  if (id === "gradient-descent")
+    return (
+      <svg className={styles.graph} viewBox="0 0 240 192" aria-hidden="true">
+        <rect width="240" height="192" fill="#231d34" />
+        <g transform="translate(120 96) rotate(-25)" fill="none" stroke="#ab88f3">
+          {[1, 2, 3, 4, 5, 6, 7].map(i => (
+            <ellipse key={i} rx={i * 26} ry={i * 14} opacity={1 - i * 0.085} strokeWidth="2" />
+          ))}
+        </g>
+        <path d="M36 41L177 87 84 86 140 94 109 94 120 96" strokeWidth="3" stroke="#ffc578" fill="none" />
+        {[[36,41],[177,87],[84,86],[140,94],[109,94],[120,96]].map(([x,y]) => (
+          <circle key={x} cx={x} cy={y} r="5" fill="#ffc578" />
+        ))}
+      </svg>
+    );
+  if (id === "knn")
+    return (
+      <svg className={styles.graph} viewBox="0 0 240 192" aria-hidden="true">
+        <rect width="240" height="192" fill="#192334" />
+        <circle cx="120" cy="96" r="65" fill="#27334b" stroke="#92bdfa" strokeDasharray="5 5" strokeWidth="2" />
+        {[[65,86],[154,68],[97,140],[90,59],[167,129],[40,150],[54,31],[160,165],[209,83],[190,29]].map(([x,y],i) => (
+          <g key={x}>
+            {i < 5 && <path d={`M120 96L${x} ${y}`} stroke="#b9c1cf" strokeWidth="2" />}
+            {x < 120 ? <circle cx={x} cy={y} r="8" fill="#c0a0ff" /> :
+              <rect x={x-7} y={y-7} width="14" height="14" fill="#ffc578" />}
+          </g>
+        ))}
+        <path d="M120 84L132 96 120 108 108 96Z" fill="white" />
+      </svg>
+    );
+  if (id === "k-means")
+    return (
+      <svg className={styles.graph} viewBox="0 0 240 192" aria-hidden="true">
+        <rect width="240" height="192" fill="#201e2c" />
+        {["#99e1d3", "#ffc578", "#c0a0ff"].map((fill,i) => (
+          <g key={fill} transform={["translate(65 58)", "translate(181 74) rotate(32)", "translate(104 139) rotate(-25)"][i]}>
+            {[[-28,15],[-13,-20],[2,29],[29,-7],[14,-31],[-36,-6],[31,24]].map(([x,y]) => (
+              <g key={x}>
+                <line x2={x} y2={y} stroke={fill} strokeWidth="1.6" opacity=".55" />
+                <circle cx={x} cy={y} r="5.5" fill={fill} />
+              </g>
+            ))}
+            <path d="M-8 -8L8 8M-8 8L8 -8" stroke="white" strokeWidth="4" />
+          </g>
+        ))}
+      </svg>
+    );
+  if (id === "random-forest")
+    return (
+      <svg className={styles.graph} viewBox="0 0 240 192" aria-hidden="true">
+        <rect width="240" height="192" fill="#18282a" />
+        {[49, 120, 191].map((x,i) => (
+          <g key={x} transform={`translate(${x} 36)`}>
+            <path d="M0 0V18H-19V40M0 18H19V40M0 48V72" stroke="#a8bfbd" strokeWidth="3" fill="none" />
+            <circle r="10" fill="#f2efe7" />
+            <circle cx="-19" cy="40" r="8" fill="#86dbca" />
+            <circle cx="19" cy="40" r="8" fill="#c0a0ff" />
+            <rect x="-19" y="70" width="38" height="17" rx="4" fill={i === 1 ? "#c0a0ff" : "#86dbca"} />
+          </g>
+        ))}
+        <path d="M45 151H141" stroke="#86dbca" strokeWidth="12" />
+        <path d="M147 151H195" stroke="#c0a0ff" strokeWidth="12" />
+      </svg>
+    );
   if (id === "network-playground")
     return (
       <svg className={styles.graph} viewBox="0 0 240 192" aria-hidden="true">
