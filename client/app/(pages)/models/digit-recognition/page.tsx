@@ -8,8 +8,8 @@ export default function DigitRecognitionPage() {
         <Link href="/models">← Model library</Link>
         <h1>Digit recognition</h1>
         <p>
-          Draw a single digit from 0 to 9. The model reads your strokes in this
-          browser.
+          Draw one digit or try an example. See how 784 pixels pass through 96
+          hidden neurons to score 10 digits in your browser.
         </p>
       </header>
       <DigitPad />

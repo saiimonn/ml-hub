@@ -7,6 +7,11 @@ const second = bias + hidden;
 const finalBias = second + hidden * outputs;
 
 export function predict(pixels: Float32Array, weights: Float32Array) {
+  return forward(pixels, weights).scores;
+}
+
+// Keep the ReLU values and per-class terms from the same pass as the prediction.
+export function forward(pixels: Float32Array, weights: Float32Array) {
   if (pixels.length !== inputs || weights.length !== finalBias + outputs)
     throw new Error("Unexpected digit model shape");
   const h = weights.slice(bias, second);
@@ -16,15 +21,27 @@ export function predict(pixels: Float32Array, weights: Float32Array) {
       h[j] += pixels[i] * weights[i * hidden + j];
   }
   const logits = weights.slice(finalBias);
+  const contributions = new Float32Array(hidden * outputs);
   for (let j = 0; j < hidden; j++) {
-    if (h[j] <= 0) continue;
-    for (let k = 0; k < outputs; k++)
-      logits[k] += h[j] * weights[second + j * outputs + k];
+    h[j] = Math.max(0, h[j]);
+    if (!h[j]) continue;
+    for (let k = 0; k < outputs; k++) {
+      const index = j * outputs + k;
+      const term = h[j] * weights[second + index];
+      contributions[index] = term;
+      logits[k] += term;
+    }
   }
   const max = Math.max(...logits);
   const exp = logits.map((x) => Math.exp(x - max));
   const sum = exp.reduce((a, b) => a + b, 0);
-  return Array.from(exp, (x) => x / sum);
+  const scores = Array.from(exp, (x) => x / sum);
+  return {
+    scores,
+    best: scores.indexOf(Math.max(...scores)),
+    activations: h,
+    contributions,
+  };
 }
 
 // Match MNIST's 20-pixel bounding box and center of mass, preserving aspect ratio.

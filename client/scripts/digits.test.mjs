@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { normalize, predict } from "../app/features/digits/model.ts";
+import { forward, normalize, predict } from "../app/features/digits/model.ts";
 
 const file = readFileSync(
   new URL("../public/models/mnist-96.bin", import.meta.url),
@@ -48,4 +48,33 @@ test("the shipped parameters recognize strokes for 0, 1 and 7", () => {
     assert.equal(scores.indexOf(Math.max(...scores)), digit);
     assert.ok(Math.abs(scores.reduce((a, b) => a + b) - 1) < 1e-5);
   }
+});
+
+test("hidden activations and signed contributions explain the same prediction", () => {
+  const pixels = drawing((x, y) => Math.abs(x - 50) < 5 && y >= 10 && y < 90);
+  const { activations, contributions, best, scores } = forward(pixels, weights);
+  assert.equal(best, 1);
+  assert.equal(activations.length, 96);
+  assert.ok(activations.every((v) => v >= 0));
+  assert.ok(contributions.some((v) => v < 0));
+  assert.ok(contributions.some((v) => v > 0));
+
+  const logits = Array.from(weights.slice(-10));
+  activations.forEach((value, neuron) => {
+    for (let digit = 0; digit < 10; digit++) {
+      const index = neuron * 10 + digit;
+      const term = contributions[index];
+      assert.equal(
+        term,
+        value === 0
+          ? 0
+          : Math.fround(value * weights[weights.length - 970 + index]),
+      );
+      logits[digit] += term;
+    }
+  });
+  const total = logits.reduce((sum, v) => sum + Math.exp(v), 0);
+  scores.forEach((p, i) =>
+    assert.ok(Math.abs(Math.exp(logits[i]) / total - p) < 1e-5),
+  );
 });
