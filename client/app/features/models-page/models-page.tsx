@@ -30,6 +30,17 @@ const ModelsPage = async({ filter }: ModelsPageProps) => {
     outputType: "classification",
   });
   
+  if (filter !== "trainable") models.push({
+    id: "digit-recognition",
+    name: "Digit Recognition",
+    description: "Draw a handwritten digit and watch a neural network score all ten possibilities.",
+    version: "1.0",
+    category: "analytical",
+    type: "Vision",
+    inputType: "drawing",
+    outputType: "classification",
+  });
+
   const headerContent = {
     analytical: {
       title: "Analytical Models",
@@ -61,7 +72,7 @@ const ModelsPage = async({ filter }: ModelsPageProps) => {
 
       {unavailable && (
         <p role="status" className="mb-6 text-center">
-          Analytical models are unavailable. Refresh to try again.
+          Some analytical models are unavailable. Refresh to try again.
         </p>
       )}
       {models.length > 0 ? (
