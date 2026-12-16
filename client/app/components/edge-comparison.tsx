@@ -7,13 +7,17 @@ export default function EdgeComparison({
   edges,
   label,
   variant = "uploaded",
+  initialPosition = 50,
+  onPositionChange,
 }: {
   original: string;
   edges: string;
   label: string;
   variant?: string;
+  initialPosition?: number;
+  onPositionChange?: (position: number) => void;
 }) {
-  const [position, setPosition] = useState(50);
+  const [position, setPosition] = useState(initialPosition);
   return (
     <div className={"comparison " + variant}>
       <Image
@@ -51,7 +55,10 @@ export default function EdgeComparison({
         min="0"
         max="100"
         value={position}
-        onChange={(e) => setPosition(+e.target.value)}
+        onChange={(e) => {
+          setPosition(+e.target.value);
+          onPositionChange?.(+e.target.value);
+        }}
       />
     </div>
   );

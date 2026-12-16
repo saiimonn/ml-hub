@@ -4,8 +4,9 @@ A full-stack machine learning application that provides interactive access to va
 
 ## Live Demo
 
-- **Frontend:** https://mlearning-hub.vercel.app \
-**Disclaimer:** navigating between pages and using the models will be slow due to render.com delaying requests.
+- **Frontend:** https://mlfolio-sai.vercel.app
+
+The Workbench examples are available while the analysis server starts.
 
 ## Architecture
 
@@ -89,15 +90,20 @@ The model ZIP contains a TensorFlow.js classifier (`model.json` and `weights.bin
    npm install
    ```
 
-3. **Create `.env.local` file:**
-   ```bash
-   cp .env.example .env.local
-   ```
+3. **Configure the analysis API** if it differs from `http://localhost:8000/api`.
+   Set `NEXT_PUBLIC_API_BASE_URL` in `client/.env.local` or the deployment environment
+   before building. Include the `/api` suffix. Next.js forwards model details and
+   multipart inference from the site's own origin to the same API as the catalog.
+   Rebuild after changing the URL.
 
 4. **Start the development server:**
    ```bash
    npm run dev
    ```
+
+With both servers running, run `node scripts/check-analysis.mjs` from `client/`.
+To check a deployment, append its frontend URL. This submits a synthetic test
+image to all three analysis models without using a camera or personal photos.
    The frontend will run on `http://localhost:3000`
 
 ## Project Structure
