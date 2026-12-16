@@ -44,13 +44,13 @@ export function dataset(records: string[][]) {
   return { columns, rows };
 }
 
-type Column = ReturnType<typeof dataset>["columns"][number];
+export type Column = ReturnType<typeof dataset>["columns"][number];
 type Rule = { column: number; value: number | string };
 type Node = {
   size: number;
   label: string;
   votes: number;
-  split?: { rule: Rule; yes: Node; no: Node };
+  split?: { rule: Rule; gain: number; yes: Node; no: Node };
 };
 
 function matches(row: string[], { column, value }: Rule) {
@@ -73,19 +73,20 @@ function impurity(values: Map<string, number>, size: number) {
   return size - sum / size;
 }
 
-function grow(
+export function grow(
   rows: string[][],
   target: number,
-  features: Column[],
+  candidates: () => Column[],
   depth: number,
 ): Node {
   const totals = counts(rows, target);
   const [label, votes] = [...totals].sort((a, b) => b[1] - a[1])[0];
   const node: Node = { size: rows.length, label, votes };
   if (!depth || totals.size === 1) return node;
-  let best = impurity(totals, rows.length);
+  const initial = impurity(totals, rows.length);
+  let best = initial;
   let rule: Rule | undefined;
-  for (const { index, numeric } of features) {
+  for (const { index, numeric } of candidates()) {
     const values = [...new Set(rows.map((row) => row[index]))];
     // Sweep sorted numeric boundaries; compare categories one against the rest.
     const sorted = numeric
@@ -129,8 +130,9 @@ function grow(
     for (const row of rows) (matches(row, rule) ? yes : no).push(row);
     node.split = {
       rule,
-      yes: grow(yes, target, features, depth - 1),
-      no: grow(no, target, features, depth - 1),
+      gain: initial - best,
+      yes: grow(yes, target, candidates, depth - 1),
+      no: grow(no, target, candidates, depth - 1),
     };
   }
   return node;
@@ -153,11 +155,10 @@ export function predict(tree: Node, row: string[]) {
   return { path, leaf };
 }
 
-export function train(
+export function trainingSplit(
   rows: string[][],
   target: number,
   features: Column[],
-  depth: number,
 ) {
   if (
     !features.length ||
@@ -177,7 +178,17 @@ export function train(
     seen.set(key, n);
     (holdout && n % 5 === 0 ? test : training).push(row);
   }
-  const tree = grow(training, target, features, depth);
+  return { training, test };
+}
+
+export function train(
+  rows: string[][],
+  target: number,
+  features: Column[],
+  depth: number,
+) {
+  const { training, test } = trainingSplit(rows, target, features);
+  const tree = grow(training, target, () => features, depth);
   const correct = test.filter(
     (row) => predict(tree, row).leaf.label === row[target],
   ).length;

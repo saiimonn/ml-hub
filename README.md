@@ -8,6 +8,18 @@ Explore machine learning with text, images, sound, points and tabular data. Try 
 
 The Workbench examples and browser tools remain available while the analysis server starts.
 
+## Explore classical algorithms
+
+Choose [Visualize](https://mlfolio-sai.vercel.app/models/visualize) to start a lesson. Each one runs locally, with an expandable guide to the process, use cases and limitations. A short experiment follows each visualizer.
+
+| Question | Try this |
+| --- | --- |
+| How can a single point change a forecast? | [Linear regression](https://mlfolio-sai.vercel.app/models/linear-regression) fits a line to editable observations. Add an outlier and compare the error. |
+| Why might training get worse? | [Gradient descent](https://mlfolio-sai.vercel.app/models/gradient-descent) shows the optimizer on three loss surfaces. Compare small and large steps. |
+| Which examples decide a label? | [K-nearest neighbors](https://mlfolio-sai.vercel.app/models/knn) shows distances and votes. Change the distance metric or K. |
+| How do groups form without labels? | [K-means clustering](https://mlfolio-sai.vercel.app/models/k-means) alternates between assigning points and moving the centers. |
+| Is a forest better than one tree? | [Random forest](https://mlfolio-sai.vercel.app/models/random-forest) compares both on the same table and shows each vote. Try the picnic data or a CSV. |
+
 ## Find a model
 
 Choose **Explore**, **Train** or **Visualize** in the [library](https://mlfolio-sai.vercel.app/models). Filter by input to share a link such as `/models?input=Text`. Compatible filters carry across tasks.

@@ -4,6 +4,9 @@
 
 ## Site map and flow
 
+- The five classical algorithm lessons share a guide and a short experiment. Keep the explanation available above the controls without pushing the chart off the first screen. The guide covers the process, best uses and limitations. Related lessons follow the experiment.
+- The shared plot uses Cartesian coordinates from 0 to 100. Pair pointer interactions with labeled keyboard controls. The gradient descent surface uses its own parameter axes and an overhead view.
+
 - The library groups tasks under All, Explore, Train and Visualize. The input filter stays in the URL and carries across compatible tasks. Each entry identifies the input and whether processing happens on the device or on the analysis server.
 - On `/models/visualize`, inspect the digit network, compare phrase weights or explore sentence vectors. The network playground, decision tree and audio classifier also appear in Train. Keep sample data available before file selection or device permission.
 - Text projects save only on request. Show unsaved edits near Projects and CSV. CSV exchanges training examples, while browser projects also remember the test message and trained state.

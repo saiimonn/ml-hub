@@ -1,0 +1,49 @@
+.algorithm { overflow-wrap: anywhere; }
+.algorithm header p { margin-bottom: 12px; max-width: 740px; }
+.algo-guide {
+  margin-bottom: 22px;
+  border-block: 1px solid var(--line);
+}
+.algo-guide summary {
+  color: #ceb7ff;
+  cursor: pointer;
+  padding-block: 14px;
+  font-weight: 500;
+}
+.algo-guide > div, .algo-grid {
+  display: grid;
+  align-items: start;
+  gap: 24px;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+}
+.algo-guide > div { padding: 8px 0 24px; gap: 24px 48px; }
+.algo-guide h2, .algo-challenge h2 { font-size: 19px; font-weight: 500; margin-bottom: 6px; }
+.algo-guide p + h2 { margin-top: 16px; }
+.algo-guide ol { list-style: decimal; padding-left: 1.4em; }
+.algo-guide li { padding: 3px 0 6px 6px; }
+.algo-guide li::marker, .algo-challenge h2 { color: var(--accent); }
+.algo-guide li, .algo-guide p, .algo-challenge p, .algo-note { color: #bfc0c8; line-height: 1.55; }
+.algo-challenge { border-top: 1px solid var(--line); margin-top: 28px; padding: 20px 0; }
+.algo-challenge p { max-width: 72ch; }
+.algo-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-bottom: 18px; }
+.algo-controls:last-child { margin-bottom: 0; }
+.algo-controls label { display: grid; gap: 5px; min-width: 0; max-width: 100%; font-size: 15px; color: #c1c2c7; }
+.algorithm :where(select,input[type=number]) {
+  max-width: 100%; min-width: 0; min-height: 44px; padding: 6px 10px;
+  background: var(--background); border: 1px solid #595b61;
+  color: var(--foreground); font-size: 16px; border-radius: 8px;
+}
+.algorithm input[type=range] { min-height: 36px; width: 100%; accent-color: #c0a0ff; }
+.algorithm button:disabled { opacity: .5; cursor: not-allowed; }
+.algo-note { font-size: 15px; }
+.algo-values { display: flex; flex-wrap: wrap; gap: 12px 20px; justify-content: space-between; margin-block: 12px; }
+.algo-values dt { font-size: 14px; color: var(--muted); }
+.algo-values dd { font-size: clamp(20px,2.3vw,30px); font-variant-numeric: tabular-nums; color: var(--accent); }
+@media (max-width: 840px) {
+  .algo-guide > div, .algo-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+}
+@media (max-width: 520px) {
+  .algorithm .panel { padding: 14px; }
+  .algo-controls { gap: 8px; }
+  .algo-controls .button { padding-inline: 12px; }
+}

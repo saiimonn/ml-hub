@@ -1,6 +1,17 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { catalog, viewLink, views } from "../app/features/models-page/catalog.ts";
+import { algorithms, catalog, viewLink, views } from "../app/features/models-page/catalog.ts";
+
+test("every guided algorithm is reachable by input under Visualize", () => {
+  const all = catalog("all").models;
+  assert.equal(new Set(all.map(model => model.id)).size, all.length);
+  for (const { id, inputs } of algorithms) {
+    const view = catalog("visualize", inputs[0]);
+    assert.equal(view.input, inputs[0]);
+    assert.ok(view.models.some(model => model.id === id));
+    assert.equal(view.includeServer, false);
+  }
+});
 
 test("task changes retain compatible input filters", () => {
   assert.equal(viewLink("trainable", "Text"), "/models/trainable?input=Text");
