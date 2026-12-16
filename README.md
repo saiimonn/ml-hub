@@ -1,12 +1,24 @@
 # ML Hub
 
-A full-stack machine learning application that provides interactive access to various ML models including color analysis, edge detection, and color detection. The platform features a modern web interface with real-time camera input support for compatible models.
+Explore machine learning with text, sketches, photos and live video. Try a sample, inspect a prediction or train a classifier with your own examples.
 
 ## Live Demo
 
 - **Frontend:** https://mlfolio-sai.vercel.app
 
-The Workbench examples are available while the analysis server starts.
+The Workbench examples and browser tools remain available while the analysis server starts.
+
+## Find a model
+
+Choose **Explore**, **Train** or **Visualize** in the [library](https://mlfolio-sai.vercel.app/models). Filter by input to share a link such as `/models?input=Text`. Compatible filters carry across tasks.
+
+| Try | What to look for |
+| --- | --- |
+| [Sentiment analysis](https://mlfolio-sai.vercel.app/models/sentiment-analysis) | Remove “not” and compare phrase weights with single words. Both logistic regressions learn from 96 synthetic English reviews. Their limited vocabulary can miss nuance or sarcasm. |
+| [Text classifier](https://mlfolio-sai.vercel.app/models/text-classifier) | Train on the starter messages, then try your own. Scores measure TF-IDF cosine similarity to each class. Editing examples requires retraining. Leaving the page discards the session. |
+| [Neural network visualizer](https://mlfolio-sai.vercel.app/models/digit-recognition#network) | Start with a 7, switch examples or draw, then compare input pixels, hidden activations and output scores. |
+
+These three demos run in the browser. Edge detection, color analysis and color tracking send input to the analysis server.
 
 ## Architecture
 
@@ -24,7 +36,7 @@ The Workbench examples are available while the analysis server starts.
 
 ## Train an image classifier
 
-On desktop, open **Models → Trainable Models → Image Classifier** or go directly to `/models/image-classifier`. This page works without the Python server.
+Open **Models → Train → Image classifier** or go directly to `/models/image-classifier`. This page works without the Python server.
 
 1. Name at least two classes. Upload photos or start the camera and capture frames. Each class accepts 2–100 examples.
 2. Select **Train model**. The browser downloads MobileNet on first use and trains a small classifier locally. Images stay on the device.
@@ -44,7 +56,7 @@ The model ZIP contains a TensorFlow.js classifier (`model.json` and `weights.bin
 ## Local Development Setup
 
 ### Prerequisites
-- Node.js 16+ and npm
+- Node.js 24 and npm
 - Python 3.9+
 - Git
 
@@ -101,10 +113,12 @@ The model ZIP contains a TensorFlow.js classifier (`model.json` and `weights.bin
    npm run dev
    ```
 
+Open `http://localhost:3000`. From `client/`, run `npm run lint`,
+`node --test scripts/*.test.mjs tests/*.test.mjs` and `npm run build` to check the client.
+
 With both servers running, run `node scripts/check-analysis.mjs` from `client/`.
 To check a deployment, append its frontend URL. This submits a synthetic test
 image to all three analysis models without using a camera or personal photos.
-   The frontend will run on `http://localhost:3000`
 
 ## Project Structure
 

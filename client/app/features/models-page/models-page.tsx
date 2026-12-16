@@ -3,76 +3,46 @@ import { connection } from "next/server";
 import Library, { ModelRows } from "./library";
 import RetryAnalysis from "./retry-analysis";
 import { GetModels } from "./api/models-page.api";
+import { catalog, examples, type View } from "./catalog";
 
-interface ModelsPageProps {
-  filter?: "analytical" | "trainable";
+export interface CatalogProps {
+  searchParams: Promise<{ input?: string }>;
 }
 
-const localModels = [
-  {
-    id: "object-detection",
-    name: "Object detection",
-    description: "Locate objects in photos or live video",
-    category: "analytical",
-  },
-  {
-    id: "sign-language",
-    name: "ASL fingerspelling",
-    description: "Spell a message with hand signs",
-    category: "analytical",
-  },
-  {
-    id: "gesture-classifier",
-    name: "Gesture classifier",
-    description: "Train your camera to recognize hand poses",
-    category: "trainable",
-  },
-  {
-    id: "image-classifier",
-    name: "Image classifier",
-    description: "Train with your own photos",
-    category: "trainable",
-  },
-  {
-    id: "digit-recognition",
-    name: "Digit recognition",
-    description: "Draw a digit and compare predictions",
-    category: "analytical",
-  },
-];
-
-async function AnalysisModels({ filter }: ModelsPageProps) {
+async function AnalysisModels({ input }: { input: string }) {
   await connection();
   try {
     const remote = await GetModels();
-    return (
-      <ModelRows
-        models={remote.filter((model) => !filter || model.category === filter)}
-      />
-    );
+    const models = remote.flatMap((model) => {
+      const kind = model.outputType === "camera" ? "Camera" : "Photo";
+      if (input && input !== kind) return [];
+      const entry = examples.find((item) => item.id === model.id) ?? model;
+      return [{ ...entry, inputs: [kind], remote: true }];
+    });
+    return <ModelRows models={models} />;
   } catch {
     return <RetryAnalysis />;
   }
 }
 
-export default function ModelsPage({ filter }: ModelsPageProps) {
+export default async function ModelsPage({
+  filter = "all",
+  searchParams,
+}: CatalogProps & { filter?: View }) {
+  const { models, inputs, input, includeServer } = catalog(filter, (await searchParams).input);
   return (
     <main className="wrap catalog">
-      <Library
-        filter={filter}
-        models={localModels.filter(
-          (model) => !filter || model.category === filter,
-        )}
-      >
-        {filter !== "trainable" && (
+      <Library filter={filter} models={models} inputs={inputs} input={input}>
+        {includeServer && (
           <Suspense
+            key={input}
             fallback={
               <p className="catalog-status" role="status">
                 Loading server models…
               </p>
             }
           >
-            <AnalysisModels filter={filter} />
+            <AnalysisModels input={input} />
           </Suspense>
         )}
       </Library>

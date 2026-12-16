@@ -8,6 +8,30 @@
 .header {
   margin: 4px 0 clamp(30px, 3vw, 48px);
   align-items: baseline;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  max-width: 100%;
+}
+.filters select {
+  background: var(--panel);
+  border: 1px solid #55575d;
+  border-radius: 8px;
+  padding: 0 12px;
+  min-height: 44px;
+  font-size: 16px;
+}
+.row small {
+  display: block;
+  font-size: 14px;
+  line-height: 1.4;
+  margin-top: 6px;
+  color: var(--muted);
 }
 .header h1 {
   font-size: clamp(56px, 6vw, 94px);
@@ -206,8 +230,11 @@
   }
   .header nav {
     font-size: 16px;
-    gap: 28px;
+    gap: clamp(12px, 5vw, 28px);
+    flex-wrap: wrap;
   }
+  .filters { gap: 12px 20px; }
+  .row small { font-size: 13px; }
   .row {
     gap: 12px;
   }

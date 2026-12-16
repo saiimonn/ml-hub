@@ -1,4 +1,93 @@
+export const views = {
+  all: "All",
+  analytical: "Explore",
+  trainable: "Train",
+  visualize: "Visualize",
+};
+export type View = keyof typeof views;
+
+export const localModels = [
+  {
+    id: "sentiment-analysis",
+    name: "Sentiment analysis",
+    description: "See how phrases change a review’s tone",
+    inputs: ["Text"],
+    category: "analytical",
+    visualize: true,
+  },
+  {
+    id: "digit-recognition",
+    name: "Digit recognition",
+    description: "Draw a digit and inspect the neural network",
+    inputs: ["Sketch"],
+    category: "analytical",
+    visualize: true,
+  },
+  {
+    id: "object-detection",
+    name: "Object detection",
+    description: "Locate objects in photos or live video",
+    inputs: ["Photo", "Camera"],
+    category: "analytical",
+  },
+  {
+    id: "text-classifier",
+    name: "Text classifier",
+    description: "Train with your own example messages",
+    inputs: ["Text"],
+    category: "trainable",
+  },
+  {
+    id: "sign-language",
+    name: "ASL fingerspelling",
+    description: "Spell a message with hand signs",
+    inputs: ["Camera"],
+    category: "analytical",
+  },
+  {
+    id: "gesture-classifier",
+    name: "Gesture classifier",
+    description: "Train your camera to recognize hand poses",
+    inputs: ["Camera"],
+    category: "trainable",
+  },
+  {
+    id: "image-classifier",
+    name: "Image classifier",
+    description: "Train with your own photos",
+    inputs: ["Photo", "Camera"],
+    category: "trainable",
+  },
+];
+
+export function catalog(view: View, requested?: string) {
+  const entries = localModels.filter((model) =>
+    view === "visualize" ? model.visualize : view === "all" || model.category === view,
+  );
+  const inputs = [...new Set(entries.flatMap((model) => model.inputs))].sort();
+  const input = requested && inputs.includes(requested) ? requested : "";
+  const models = entries
+    .filter((model) => !input || model.inputs.includes(input))
+    .map((model) =>
+      view === "visualize" && model.id === "digit-recognition"
+        ? { ...model, href: "/models/digit-recognition#network", name: "Neural network visualizer" }
+        : model,
+    );
+  const includeServer =
+    (view === "all" || view === "analytical") &&
+    (!input || input === "Photo" || input === "Camera");
+  return { models, inputs, input, includeServer };
+}
+
+export function viewLink(view: View, input: string) {
+  const path = view === "all" ? "/models" : "/models/" + view;
+  return input && catalog(view, input).input
+    ? path + "?input=" + encodeURIComponent(input)
+    : path;
+}
+
 export const examples = [
+  ...localModels.filter((model) => model.id === "sentiment-analysis" || model.id === "digit-recognition"),
   {
     id: "edge-detector",
     name: "Edge detector",
@@ -14,9 +103,5 @@ export const examples = [
     name: "Color detector",
     description: "Track a color on camera",
   },
-  {
-    id: "image-classifier",
-    name: "Image classifier",
-    description: "Train with your own photos",
-  },
+  ...localModels.filter((model) => model.id === "image-classifier"),
 ];

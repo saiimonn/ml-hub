@@ -1,6 +1,6 @@
 # ML Hub
 
-ML Hub is a computer vision playground. Next.js serves the UI and runs five models in the browser. FastAPI handles edge detection, color analysis and color tracking. Keep browser models usable when the API is slow or offline.
+ML Hub is a machine learning playground for text, sketches, photos and live video. Next.js serves the UI and browser models. FastAPI handles edge detection, color analysis and color tracking. Keep browser models usable when the API is slow or offline.
 
 ## Run locally
 
@@ -30,7 +30,7 @@ Reuse an existing virtual environment by starting at the activation step inside 
 
 ## Where to make changes
 
-- **Browser models** — Add a dedicated route under `client/app/(pages)/models/`, keep model logic in `client/app/features/`, and register the entry in `features/models-page/models-page.tsx` under `localModels`. The homepage uses a separate featured list in `features/models-page/catalog.ts`.
+- **Browser models** — Add a dedicated route under `client/app/(pages)/models/`, keep model logic in `client/app/features/`, and register its task and inputs in `localModels` in `features/models-page/catalog.ts`. Add a preview in `preview.tsx`. The same catalog exports the featured Workbench list as `examples`.
 - **API models** — Implement the model in `server/app/ml/` and update both `MODEL_METADATA` and `MODEL_REGISTRY` in `server/app/services/registry.py`. The file `ml/image_classifier.py` contains the edge detector. The trainable image classifier lives in `client/app/features/classifier/`.
 - **Inference** — Trace requests from `client/app/(pages)/models/[id]/page.tsx` through `server/app/routes/models.py` to `services/model_service.py`. The endpoint `POST /api/models/{model_id}/infer` accepts multipart field `file`. Color detection also requires a hex color in `data`. Keep the Pydantic schema, client types and output components in sync.
 - **UI** — Read `design.md` before changing layouts. Shared styles live in `client/app/globals.css`. Preserve keyboard control of the comparison slider, mobile input-before-result order and access to navigation during loading or errors.
@@ -42,7 +42,7 @@ Reuse an existing virtual environment by starting at the activation step inside 
 
 ## Verify changes
 
-1. For client changes, run these checks from `client/`. The Node tests cover digits, fingerspelling and gestures.
+1. For client changes, run these checks from `client/`. The Node tests cover the catalog, text models, digit network, fingerspelling and gestures.
 
    ```sh
    npm run lint

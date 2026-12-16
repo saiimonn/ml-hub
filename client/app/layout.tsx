@@ -11,9 +11,9 @@ const satoshi = localFont({
   display: "swap",
 });
 export const metadata: Metadata = {
-  title: "ML Hub · Computer vision workbench",
+  title: "ML Hub · Interactive machine learning",
   description:
-    "Explore edges and colors in a photo, track a color on camera or train an image classifier.",
+    "Explore how models read text, photos and sketches. Train a classifier or see inside a neural network.",
 };
 export default function RootLayout({
   children,
