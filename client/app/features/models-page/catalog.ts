@@ -6,7 +6,16 @@ export const views = {
 };
 export type View = keyof typeof views;
 
-export const algorithms = [
+type LocalModel = {
+  id: string;
+  name: string;
+  description: string;
+  inputs: string[];
+  category: "analytical" | "trainable";
+  visualize?: boolean;
+};
+
+export const algorithms: LocalModel[] = [
   {
     id: "linear-regression",
     name: "Linear regression",
@@ -44,7 +53,7 @@ export const algorithms = [
   },
 ];
 
-export const localModels = [
+export const localModels: LocalModel[] = [
   ...algorithms.map(item => ({ ...item, visualize: true })),
   {
     id: "network-playground",

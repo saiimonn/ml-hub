@@ -38,7 +38,7 @@ export default function Surface({ shape, history, top }: {
   const [x, y] = points[points.length - 1];
   return (
     <svg viewBox={top ? "0 0 450 450" : "0 0 600 420"} role="img"
-      aria-label={shape + " loss surface with the descent path through " + points.length + " visible positions"}
+      aria-label={shape + " loss surface with the descent path through " + points.length + (points.length === 1 ? " visible position" : " visible positions")}
       className="mx-auto block w-full rounded-xl bg-[#111216]" style={{ maxWidth: top ? 440 : 720 }}>
       <Terrain shape={shape} top={top} />
       <g fill="#eee9ff" fontSize="20" textAnchor="middle">
