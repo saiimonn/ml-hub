@@ -47,11 +47,24 @@ for (const [id, [title, control]] of Object.entries(models)) {
     } else {
       await expect(action).toBeEnabled();
     }
-    if (info.project.name === "phone" && ["gesture-classifier", "image-classifier"].includes(id)) {
+    if (info.project.name !== "phone") return;
+    if (id === "gesture-classifier") {
       await expect(action).toBeInViewport();
-      const capture = button(page, id === "image-classifier" ? "Capture frame" : "Capture pose").first();
+      const capture = button(page, "Capture pose").first();
       await expect(capture).toBeVisible();
       expect((await action.boundingBox()).y).toBeLessThan((await capture.boundingBox()).y);
+    }
+    if (id === "image-classifier") {
+      await expect(action).toBeInViewport();
+      await expect(button(page, "Upload photos").first()).toBeInViewport();
+      const capture = button(page, "Capture frame").first();
+      await expect(capture).toBeHidden();
+      await action.click();
+      await expect(capture).toBeEnabled();
+      await capture.click();
+      await expect(page.getByRole("button", { name: /^Remove photo 1 from/ })).toBeVisible();
+      await button(page, "Stop camera").click();
+      await expect(capture).toBeHidden();
     }
   });
 }

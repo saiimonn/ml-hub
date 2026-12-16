@@ -19,7 +19,16 @@ export default defineConfig({
   },
   projects: [
     { name: "desktop", use: { viewport: { width: 1440, height: 900 } } },
-    { name: "phone", use: { viewport: { width: 320, height: 740 }, hasTouch: true } },
+    {
+      name: "phone",
+      use: {
+        viewport: { width: 320, height: 740 },
+        hasTouch: true,
+        launchOptions: {
+          args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
+        },
+      },
+    },
   ],
   webServer: live ? undefined : [
     {
