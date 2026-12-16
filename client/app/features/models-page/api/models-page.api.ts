@@ -6,8 +6,3 @@ export const GetModels = async(): Promise<Model[]> => {
   const res = await axios.get(`${API_BASE_URL}/models/`, { timeout: 10000 });
   return res.data;
 }
-
-export const GetModelsById = async(modelId: string): Promise<Model> => {
-  const res = await axios.get(`${API_BASE_URL}/models/${modelId}`);
-  return res.data;
-}

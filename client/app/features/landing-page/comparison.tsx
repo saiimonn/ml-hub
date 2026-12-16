@@ -2,20 +2,28 @@
 import Image from "next/image";
 import Link from "next/link";
 import EdgeComparison from "@/app/components/edge-comparison";
+import { useState } from "react";
 
 import { samples, type Sample } from "./samples";
 export default function Comparison({
   sample,
   onSample,
+  initialPosition = 50,
 }: {
   sample: Sample;
   onSample: (sample: Sample) => void;
+  initialPosition?: number;
 }) {
+  const [position, setPosition] = useState(initialPosition);
   return (
     <section className="demo">
       <header>
         <h1>Edge detector</h1>
-        <Link href="/models/edge-detector" className="button primary">
+        <Link
+          href={`/models/edge-detector?sample=${sample.file}&split=${position}`}
+          prefetch={false}
+          className="button primary"
+        >
           <svg
             width="20"
             height="20"
@@ -38,6 +46,8 @@ export default function Comparison({
           edges={"/examples/" + sample.file + ".png"}
           label={sample.label}
           variant={sample.file}
+          initialPosition={initialPosition}
+          onPositionChange={setPosition}
         />
         <figcaption>
           <div className="filmstrip" role="group" aria-label="Sample photos">

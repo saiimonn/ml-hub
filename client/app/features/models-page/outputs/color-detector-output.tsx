@@ -84,15 +84,19 @@ export default function ColorDetector({
         },
       });
 
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        videoRef.current.play();
+      if (!videoRef.current || streamRef.current) {
+        stream.getTracks().forEach(track => track.stop());
+        return;
       }
-
+      videoRef.current.srcObject = stream;
       streamRef.current = stream;
+      await videoRef.current.play();
+      if (streamRef.current !== stream) return;
       setIsCameraActive(true);
       setCameraError(null);
     } catch (err) {
+      streamRef.current?.getTracks().forEach(track => track.stop());
+      streamRef.current = null;
       console.error("Camera error:", err);
       setCameraError("Unable to access camera. Check permissions.");
     }
@@ -133,6 +137,9 @@ export default function ColorDetector({
           )}
         </div>
 
+        <p className="mb-3 text-sm text-neutral-300">
+          {isCameraActive ? "Sending frames to the analysis server." : "Starting the camera sends frames to the analysis server."}
+        </p>
         {cameraError && (
           <div className="p-3 text-red-300 text-sm">{cameraError}</div>
         )}

@@ -11,7 +11,7 @@ import EdgeDetector from "@/app/features/models-page/outputs/edge-detector-outpu
 import ColorDetector from "@/app/features/models-page/outputs/color-detector-output";
 import ColorInput from "@/app/features/models-page/components/color-input";
 import Image from "next/image";
-import { API_BASE_URL } from "@/app/config/apiConfig";
+import { useSearchParams } from "next/navigation";
 
 interface ModelPageProps {
   params: Promise<{
@@ -22,6 +22,14 @@ interface ModelPageProps {
 export default function ModelPage({ params }: ModelPageProps) {
   const unwrappedParams = use(params);
   const modelId = unwrappedParams.id;
+  const query = useSearchParams();
+  const sample = query.get("sample");
+  const workbench = sample
+    ? `/playground?sample=${encodeURIComponent(sample)}&split=${encodeURIComponent(query.get("split") ?? "50")}`
+    : "/playground";
+  const example = examples.find((item) => item.id === modelId);
+  const endpoint = `/api/models/${encodeURIComponent(modelId)}`;
+  const [attempt, setAttempt] = useState(0);
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -41,27 +49,31 @@ export default function ModelPage({ params }: ModelPageProps) {
     [previewUrl],
   );
   useEffect(() => {
+    const controller = new AbortController();
     const fetchModel = async () => {
       try {
-        const res = await fetch(`${API_BASE_URL}/models/${modelId}`);
+        const res = await fetch(endpoint, {
+          cache: "no-store",
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
+        });
         if (!res.ok) throw new Error("Model does not exist");
         const data = await res.json();
+        if (controller.signal.aborted) return;
         setModel(data);
 
         if (data.outputType === "camera") {
           setUseCameraMode(true);
         }
-      } catch (error) {
-        console.error("Error fetching model:", error);
-        setError(
-          "This model could not be loaded. Check the model library or try again.",
-        );
+      } catch {
+        if (!controller.signal.aborted)
+          setError("Couldn’t reach this model. Retry the connection or explore saved examples.");
       } finally {
-        setLoadingModel(false);
+        if (!controller.signal.aborted) setLoadingModel(false);
       }
     };
-    if (modelId) fetchModel();
-  }, [modelId]);
+    fetchModel();
+    return () => controller.abort();
+  }, [endpoint, attempt]);
 
   const [dragging, setDragging] = useState(false);
   const handleFileSelect = (file?: File) => {
@@ -87,13 +99,14 @@ export default function ModelPage({ params }: ModelPageProps) {
 
     try {
       let response;
-      const endpoint = `${API_BASE_URL}/models/${modelId}/infer`;
+      const infer = endpoint + "/infer";
 
       if (model.inputType === "image") {
         if (!selectedFile) return;
         const formData = new FormData();
         formData.append("file", selectedFile);
-        response = await fetch(endpoint, {
+        response = await fetch(infer, {
+          signal: AbortSignal.timeout(45000),
           method: "POST",
           body: formData,
         });
@@ -102,7 +115,8 @@ export default function ModelPage({ params }: ModelPageProps) {
         const formData = new FormData();
         formData.append("file", selectedFile);
         formData.append("data", colorInput);
-        response = await fetch(endpoint, {
+        response = await fetch(infer, {
+          signal: AbortSignal.timeout(45000),
           method: "POST",
           body: formData,
         });
@@ -110,13 +124,18 @@ export default function ModelPage({ params }: ModelPageProps) {
         const payload = {
           data: model.inputType === "text" ? textInput : colorInput,
         };
-        response = await fetch(endpoint, {
+        response = await fetch(infer, {
+          signal: AbortSignal.timeout(45000),
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
       }
 
+      if (response.status === 413) {
+        setError("This file is too large. Choose a smaller image.");
+        return;
+      }
       if (!response.ok) throw new Error("Inference failed");
       const data = await response.json();
       setResult(data.output ?? data);
@@ -134,13 +153,13 @@ export default function ModelPage({ params }: ModelPageProps) {
     async (file: File) => {
       if (!model || loading) return;
       try {
-        const endpoint = `${API_BASE_URL}/models/${modelId}/infer`;
         const formData = new FormData();
         formData.append("file", file);
         if (model.inputType === "color") {
           formData.append("data", colorInput);
         }
-        const response = await fetch(endpoint, {
+        const response = await fetch(endpoint + "/infer", {
+          signal: AbortSignal.timeout(15000),
           method: "POST",
           body: formData,
         });
@@ -154,7 +173,7 @@ export default function ModelPage({ params }: ModelPageProps) {
         console.error("Error processing camera frame:", error);
       }
     },
-    [model, modelId, colorInput, loading],
+    [model, endpoint, colorInput, loading],
   );
 
   const renderOutput = () => {
@@ -187,21 +206,28 @@ export default function ModelPage({ params }: ModelPageProps) {
     );
   };
 
-  if (loadingModel)
-    return (
-      <main className="wrap workspace" role="status">
-        Loading model…
-      </main>
-    );
   if (!model)
     return (
       <main className="wrap workspace">
-        <p role="alert">{error}</p>
-        <Link href="/models">← Model library</Link> ·{" "}
-        <button onClick={() => location.reload()}>Try again</button>
+        <header>
+          <Link href="/models">← Model library</Link>
+          <h1>{example?.name ?? "Model unavailable"}</h1>
+          <p role={loadingModel ? "status" : "alert"}>
+            {loadingModel ? "Connecting to the analysis server…" : error}
+          </p>
+        </header>
+        <div className="flex flex-wrap gap-3">
+          {!loadingModel && (
+            <button className="button primary" onClick={() => {
+              setLoadingModel(true);
+              setError("");
+              setAttempt(n => n + 1);
+            }}>Retry connection</button>
+          )}
+          <Link className="button secondary" href={workbench}>Explore saved samples</Link>
+        </div>
       </main>
     );
-  const example = examples.find((item) => item.id === modelId);
   return (
     <main className="wrap workspace">
       <header>
@@ -289,9 +315,10 @@ export default function ModelPage({ params }: ModelPageProps) {
             </button>
           )}
           {error && (
-            <p role="alert" className="mt-3 text-red-300">
-              {error}
-            </p>
+            <div className="mt-3">
+              <p role="alert" className="text-red-300">{error}</p>
+              <Link className="button secondary mt-3" href={workbench}>Explore saved samples</Link>
+            </div>
           )}
         </section>
         <section className="panel" aria-live={useCameraMode ? "off" : "polite"}>
