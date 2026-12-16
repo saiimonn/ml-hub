@@ -11,6 +11,16 @@ const ModelsPage = async({ filter }: ModelsPageProps) => {
   let unavailable = false;
   const models = [];
   if (filter !== "trainable") {
+    models.push({
+      id: "sign-language",
+      name: "ASL Fingerspelling",
+      description: "Spell a message with one hand using 24 static ASL letters and an editable keyboard.",
+      version: "1.0",
+      category: "analytical",
+      type: "Vision",
+      inputType: "camera",
+      outputType: "text",
+    });
     await connection();
     try {
       const remote = await GetModels();
