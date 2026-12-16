@@ -6,7 +6,7 @@ const LandingPage = () => {
   const features = [
     {
       title: "Trainable Vision Models",
-      desc: "Create and train custom computer vision models using your own data. (COMING SOON)"
+      desc: "Train an image classifier in your browser with photos or webcam snapshots."
     },
     {
       title: "Instant Image Analysis",
@@ -14,7 +14,7 @@ const LandingPage = () => {
     },
     {
       title: "Real-Time AI Sessions",
-      desc: "Run both trainable and analytical models in live sessions with low-latency inference powered by WebSockets."
+      desc: "Test your classifier with live video and watch the scores change as you move."
     }
   ];
   

@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import Nav from "@/app/components/nav";
 import ModelCard from "./components/modelCard";
 import { GetModels } from "./api/models-page.api";
@@ -7,12 +8,28 @@ interface ModelsPageProps {
 }
 
 const ModelsPage = async({ filter }: ModelsPageProps) => {
-  const allModels = await GetModels();
+  let unavailable = false;
+  const models = [];
+  if (filter !== "trainable") {
+    await connection();
+    try {
+      const remote = await GetModels();
+      models.push(...remote.filter(model => !filter || model.category === filter));
+    } catch {
+      unavailable = true;
+    }
+  }
+  if (filter !== "analytical") models.push({
+    id: "image-classifier",
+    name: "Image Classifier",
+    description: "Teach a model to recognize your own categories using photos or a webcam.",
+    version: "1.0",
+    category: "trainable",
+    type: "Vision",
+    inputType: "image",
+    outputType: "classification",
+  });
   
-  const models = filter 
-    ? allModels.filter(m => m.category === filter) 
-    : allModels;
-
   const headerContent = {
     analytical: {
       title: "Analytical Models",
@@ -42,6 +59,11 @@ const ModelsPage = async({ filter }: ModelsPageProps) => {
         </p>
       </header>
 
+      {unavailable && (
+        <p role="status" className="mb-6 text-center">
+          Analytical models are unavailable. Refresh to try again.
+        </p>
+      )}
       {models.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
           {models.map((model) => (
@@ -55,7 +77,7 @@ const ModelsPage = async({ filter }: ModelsPageProps) => {
             />
           ))}
         </div>
-      ) : (
+      ) : unavailable ? null : (
         <div className="text-center py-20 border-2 border-dashed border-neutral-200 dark:border-neutral-800 rounded-3xl">
           <p className="text-neutral-500 italic">No models found in this category yet.</p>
         </div>
