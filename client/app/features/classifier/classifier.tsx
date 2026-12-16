@@ -60,6 +60,7 @@ export default function Classifier({
   const [ready, setReady] = useState(false);
   const [test, setTest] = useState("");
   const [scores, setScores] = useState<number[]>([]);
+  const preview = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const lifetime = useRef<AbortController | null>(null);
 
@@ -187,12 +188,16 @@ export default function Classifier({
     try {
       const { train } = await import("./train");
       const trained = await train(groups, setBusy, signal);
-      if (!signal.aborted) onChange({ ...project, model: trained });
+      if (!signal.aborted) {
+        onChange({ ...project, model: trained });
+        preview.current?.focus();
+      }
     } catch (err) {
       console.error(err);
       setError(
         "Training failed. Check your connection for the MobileNet download and try again.",
       );
+      if (!signal.aborted) preview.current?.focus();
     } finally {
       setBusy("");
     }
@@ -201,8 +206,117 @@ export default function Classifier({
   const names = groups.map((g) => g.name.trim().toLowerCase());
   const invalid = names.includes("") || new Set(names).size !== names.length;
   const missing = groups.some((g) => g.samples.length < 2);
+  const training = (
+    <div className="space-y-3">
+      <button
+        className="primary w-full"
+        disabled={invalid || missing}
+        onClick={fit}
+      >
+        {busy || "Train model"}
+      </button>
+      {!busy && (
+        <p>
+          {invalid
+            ? "Give every class a unique name."
+            : missing
+              ? "Add at least two photos to every class to unlock training."
+              : "Ready to train. The first run downloads MobileNet."}
+        </p>
+      )}
+    </div>
+  );
   return (
-    <fieldset className="grid items-start gap-8 lg:grid-cols-2">
+    <fieldset className="grid items-start gap-5 lg:grid-cols-2 lg:gap-8">
+      <section
+        ref={preview}
+        tabIndex={-1}
+        aria-label="Image preview"
+        className={`space-y-3 lg:sticky lg:top-5 lg:order-last lg:space-y-4 ${stream && !model ? "live-preview" : ""}`}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <h2>Preview</h2>
+          <div className="flex flex-wrap gap-2">
+            {model && <Upload onFiles={(files) => upload(files)} />}
+            <button onClick={stream ? stopCamera : startCamera}>
+              {stream ? "Stop camera" : "Start camera"}
+            </button>
+          </div>
+        </div>
+        <div
+          className={`relative grid h-64 place-items-center overflow-hidden rounded-xl bg-neutral-100 dark:bg-neutral-900 ${!model && !stream ? "max-lg:hidden" : ""} ${stream ? "max-lg:max-h-[28dvh]" : ""}`}
+        >
+          <video
+            className={
+              stream ? "absolute aspect-square h-full object-cover" : "hidden"
+            }
+            autoPlay
+            playsInline
+            muted
+            ref={video}
+            onPlaying={() => setReady(true)}
+          />
+          {test && (
+            <Image
+              unoptimized
+              src={test}
+              alt="Test photo"
+              width={256}
+              height={256}
+            />
+          )}
+          {!test && !stream && (
+            <p className="max-w-xs text-center">
+              {model
+                ? "Choose a new photo or start the camera to see predictions."
+                : "Start the camera to capture examples, or upload photos directly to each class."}
+            </p>
+          )}
+        </div>
+        {model ? (
+          <>
+            <h2>Predictions</h2>
+            {groups.map((g, i) => (
+              <div key={g.id}>
+                <div className="flex justify-between gap-4">
+                  <span className="break-all">{g.name}</span>
+                  <strong className="tabular-nums">
+                    {scores.length ? Math.round(scores[i] * 100) + "%" : "—"}
+                  </strong>
+                </div>
+                <div className="mt-1 h-2 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
+                  <div
+                    className="h-full rounded-full bg-[var(--accent)]"
+                    style={{ width: (scores[i] ?? 0) * 100 + "%" }}
+                  />
+                </div>
+              </div>
+            ))}
+            <button
+              onClick={() => {
+                try {
+                  exportModel(model);
+                } catch {
+                  setError("Couldn’t export the model.");
+                }
+              }}
+            >
+              Export model
+            </button>
+            <p>
+              Model ZIPs include weights and labels without training photos. Use
+              Export project to resume editing.
+            </p>
+          </>
+        ) : (
+          <div className="hidden lg:block">{training}</div>
+        )}
+        {error && (
+          <div role="alert" className="text-red-700 dark:text-red-300">
+            {error}
+          </div>
+        )}
+      </section>
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <h2>Training examples</h2>
@@ -210,9 +324,8 @@ export default function Classifier({
             + Add class
           </button>
         </div>
-        <p>
-          Start with two photos per class. Try different angles and backgrounds
-          for better results.
+        <p className="max-lg:hidden">
+          Upload or capture two photos per class. Vary angles and backgrounds.
         </p>
         {groups.map((g) => (
           <article key={g.id}>
@@ -273,6 +386,7 @@ export default function Classifier({
             >
               <Upload multiple onFiles={(files) => upload(files, g)} />
               <button
+                className={!stream ? "max-lg:hidden" : ""}
                 disabled={!ready}
                 onClick={() => {
                   if (video.current?.videoWidth)
@@ -286,104 +400,7 @@ export default function Classifier({
             </fieldset>
           </article>
         ))}
-      </section>
-      <section className="space-y-4 lg:sticky lg:top-5">
-        <div className="flex items-center justify-between gap-2">
-          <h2>Preview</h2>
-          <div className="flex gap-2">
-            {model && <Upload onFiles={(files) => upload(files)} />}
-            <button onClick={stream ? stopCamera : startCamera}>
-              {stream ? "Stop camera" : "Start camera"}
-            </button>
-          </div>
-        </div>
-        <div className="relative grid h-64 place-items-center overflow-hidden rounded-xl bg-neutral-100 dark:bg-neutral-900">
-          <video
-            className={stream ? "absolute size-64 object-cover" : "hidden"}
-            autoPlay
-            playsInline
-            muted
-            ref={video}
-            onPlaying={() => setReady(true)}
-          />
-          {test && (
-            <Image
-              unoptimized
-              src={test}
-              alt="Test photo"
-              width={256}
-              height={256}
-            />
-          )}
-          {!test && !stream && (
-            <p className="max-w-xs text-center">
-              {model
-                ? "Choose a new photo or start the camera to see predictions."
-                : "Start the camera to capture examples, or upload photos directly to each class."}
-            </p>
-          )}
-        </div>
-        {model ? (
-          <>
-            <h2>Predictions</h2>
-            {groups.map((g, i) => (
-              <div key={g.id}>
-                <div className="flex justify-between gap-4">
-                  <span className="break-all">{g.name}</span>
-                  <strong className="tabular-nums">
-                    {scores.length ? Math.round(scores[i] * 100) + "%" : "—"}
-                  </strong>
-                </div>
-                <div className="mt-1 h-2 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
-                  <div
-                    className="h-full rounded-full bg-[var(--accent)]"
-                    style={{ width: (scores[i] ?? 0) * 100 + "%" }}
-                  />
-                </div>
-              </div>
-            ))}
-            <button
-              onClick={() => {
-                try {
-                  exportModel(model);
-                } catch {
-                  setError("Couldn’t export the model.");
-                }
-              }}
-            >
-              Export model
-            </button>
-            <p>
-              Model ZIPs include weights and labels without training photos. Use
-              Export project to resume editing.
-            </p>
-          </>
-        ) : (
-          <>
-            <button
-              className="primary w-full"
-              disabled={invalid || missing}
-              onClick={fit}
-            >
-              Train model
-            </button>
-            {!busy && (
-              <p>
-                {invalid
-                  ? "Give every class a unique name."
-                  : missing
-                    ? "Add at least two photos to every class to unlock training."
-                    : "Ready to train. The first run downloads MobileNet."}
-              </p>
-            )}
-          </>
-        )}
-
-        {error && (
-          <div role="alert" className="text-red-700 dark:text-red-300">
-            {error}
-          </div>
-        )}
+        {!model && <div className="lg:hidden">{training}</div>}
       </section>
     </fieldset>
   );

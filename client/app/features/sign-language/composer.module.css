@@ -123,11 +123,7 @@
 }
 
 @media (max-width: 520px) {
-  .keys {
-    grid-template-columns: repeat(6, 1fr);
-  }
-  .actions,
-  .row {
-    flex-wrap: wrap;
+  .keys button {
+    padding-inline: 0;
   }
 }

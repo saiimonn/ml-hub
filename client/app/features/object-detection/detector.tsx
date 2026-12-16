@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { DetectedObject } from "@tensorflow-models/coco-ssd";
 
-type Source = "camera" | File;
+type Source = "camera" | "sample" | File;
 type Frame = { image: HTMLCanvasElement; detections: DetectedObject[] };
 
 function snapshot(source: HTMLVideoElement | ImageBitmap) {
@@ -88,6 +88,7 @@ export default function Detector() {
   useEffect(() => {
     if (!source) return;
     let cancelled = false;
+    const controller = new AbortController();
     let stream: MediaStream | undefined;
     let timer: ReturnType<typeof setTimeout>;
     let video: HTMLVideoElement | undefined;
@@ -152,7 +153,18 @@ export default function Detector() {
         video.srcObject = stream;
         await video.play();
       } else {
-        const bitmap = await createImageBitmap(input);
+        let photoData: Blob;
+        if (input === "sample") {
+          message = "Couldn’t load the example. Try again or upload a photo.";
+          const response = await fetch("/examples/car.jpg", {
+            signal: controller.signal,
+          });
+          if (!response.ok) throw new Error(message);
+          photoData = await response.blob();
+        } else {
+          photoData = input;
+        }
+        const bitmap = await createImageBitmap(photoData);
         try {
           photo = snapshot(bitmap);
         } finally {
@@ -173,6 +185,7 @@ export default function Detector() {
     void start(source).catch(fail);
     return () => {
       cancelled = true;
+      controller.abort();
       clearTimeout(timer);
       stop(stream);
       if (video) video.srcObject = null;
@@ -209,6 +222,11 @@ export default function Detector() {
           >
             {source === "camera" ? "Stop camera" : "Start camera"}
           </button>
+          {!source && (
+            <button className={button} onClick={() => select("sample")}>
+              Try car example
+            </button>
+          )}
           {source && source !== "camera" && (
             <button className={button + " ml-auto"} onClick={() => select()}>
               Clear
@@ -225,7 +243,7 @@ export default function Detector() {
             >
               {error ||
                 status ||
-                "Upload a photo or start the camera to see labeled objects here."}
+                "Try the example, upload a photo or use the camera to find objects."}
             </p>
           )}
         </div>
