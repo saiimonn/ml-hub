@@ -1,27 +1,27 @@
 .container {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 2.5rem;
-  padding: 1.5rem 0 4rem;
+  gap: 1.5rem;
+  align-items: start;
   --edge: color-mix(in srgb, currentColor 22%, transparent);
-  --accent: var(--color-purple-700);
 }
 .container section {
   min-width: 0;
 }
 .container h2 {
   font-size: 1.375rem;
-  font-weight: 700;
+  font-weight: 500;
 }
 .container h3 {
-  font-weight: 700;
+  font-weight: 500;
   margin: 1.5rem 0 0.65rem;
 }
 .row,
 .actions {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.5rem;
+  flex-wrap: wrap;
 }
 .row {
   justify-content: space-between;
@@ -32,7 +32,7 @@
   border: 1px solid var(--edge);
   border-radius: 0.65rem;
   padding: 0.65rem 1rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 .container button {
   cursor: pointer;
@@ -43,21 +43,21 @@
   cursor: default;
 }
 .container button:enabled:hover {
-  border-color: var(--color-purple-500);
+  border-color: var(--accent);
 }
 .container button:active {
   opacity: 0.8;
 }
 .container :focus-visible {
-  outline: 2px solid var(--color-purple-500);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 .container .primary {
-  background: var(--accent);
-  color: white;
+  background: var(--foreground);
+  color: var(--background);
 }
 .container .primary:hover {
-  background: var(--color-purple-800);
+  background: #d8d9da;
 }
 .container textarea {
   width: 100%;
@@ -75,8 +75,8 @@
   position: relative;
   overflow: hidden;
   aspect-ratio: 4/3;
-  background: color-mix(in srgb, currentColor 6%, transparent);
-  border-radius: 1rem;
+  background: var(--background);
+  border-radius: 0.5rem;
   display: grid;
   place-items: center;
 }
@@ -94,7 +94,7 @@
   bottom: 1.25rem;
   font-size: 2rem;
   background: var(--accent);
-  color: white;
+  color: var(--background);
   border-radius: 0.6rem;
   min-width: 3.75rem;
   text-align: center;
@@ -106,11 +106,11 @@
   width: 100%;
   height: 0.4rem;
   transform-origin: left;
-  background: var(--color-purple-500);
+  background: var(--accent);
 }
 .keys {
   display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
   gap: 0.375rem;
 }
 .keys button {
@@ -119,5 +119,15 @@
 @media (max-width: 980px) {
   .container {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .keys {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .actions,
+  .row {
+    flex-wrap: wrap;
   }
 }

@@ -336,7 +336,7 @@ export default function Classifier({
                 </div>
                 <div className="mt-1 h-2 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
                   <div
-                    className="h-full rounded-full bg-purple-600"
+                    className="h-full rounded-full bg-[var(--accent)]"
                     style={{ width: (scores[i] ?? 0) * 100 + "%" }}
                   />
                 </div>

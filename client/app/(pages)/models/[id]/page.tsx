@@ -1,7 +1,11 @@
 "use client";
 import { useState, useEffect, use, useCallback } from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import type {
+  Model,
+  ModelOutput,
+} from "@/app/features/models-page/types/models-page.types";
+import { examples } from "@/app/features/models-page/catalog";
 import ColorAnalyzer from "@/app/features/models-page/outputs/color-analyzer-output";
 import EdgeDetector from "@/app/features/models-page/outputs/edge-detector-output";
 import ColorDetector from "@/app/features/models-page/outputs/color-detector-output";
@@ -19,22 +23,23 @@ export default function ModelPage({ params }: ModelPageProps) {
   const unwrappedParams = use(params);
   const modelId = unwrappedParams.id;
 
-  const [isMounted, setIsMounted] = useState(false);
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<ModelOutput | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string>("");
-  const [model, setModel] = useState<any>(null);
+  const [model, setModel] = useState<Model | null>(null);
   const [loadingModel, setLoadingModel] = useState(true);
   const [textInput, setTextInput] = useState("");
   const [colorInput, setColorInput] = useState("#f97316");
   const [useCameraMode, setUseCameraMode] = useState(false);
 
-  // Handle Hydration by ensuring client-only code runs after mount
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
+  useEffect(
+    () => () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    },
+    [previewUrl],
+  );
   useEffect(() => {
     const fetchModel = async () => {
       try {
@@ -42,13 +47,15 @@ export default function ModelPage({ params }: ModelPageProps) {
         if (!res.ok) throw new Error("Model does not exist");
         const data = await res.json();
         setModel(data);
-        
+
         if (data.outputType === "camera") {
           setUseCameraMode(true);
         }
       } catch (error) {
         console.error("Error fetching model:", error);
-        notFound();
+        setError(
+          "This model could not be loaded. Check the model library or try again.",
+        );
       } finally {
         setLoadingModel(false);
       }
@@ -56,9 +63,15 @@ export default function ModelPage({ params }: ModelPageProps) {
     if (modelId) fetchModel();
   }, [modelId]);
 
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const [dragging, setDragging] = useState(false);
+  const handleFileSelect = (file?: File) => {
+    if (loading) return;
+    if (file && !file.type.startsWith("image/")) {
+      setError("Choose an image file.");
+      return;
+    }
     if (file) {
+      setError("");
       setSelectedFile(file);
       const url = URL.createObjectURL(file);
       setPreviewUrl(url);
@@ -67,6 +80,8 @@ export default function ModelPage({ params }: ModelPageProps) {
   };
 
   const handleRunModel = async () => {
+    if (!model) return;
+    setError("");
     setLoading(true);
     setResult(null);
 
@@ -107,52 +122,59 @@ export default function ModelPage({ params }: ModelPageProps) {
       setResult(data.output ?? data);
     } catch (error) {
       console.error("Error running model:", error);
-      alert("Error running model. Please try again.");
+      setError(
+        "Couldn’t process that input. Try again or choose another file.",
+      );
     } finally {
       setLoading(false);
     }
   };
 
-  const handleCameraFrame = useCallback(async (file: File) => {
-    if (!model || loading) return;
-    try {
-      const endpoint = `${API_BASE_URL}/models/${modelId}/infer`;
-      const formData = new FormData();
-      formData.append("file", file);
-      if (model.inputType === "color") {
-        formData.append("data", colorInput);
+  const handleCameraFrame = useCallback(
+    async (file: File) => {
+      if (!model || loading) return;
+      try {
+        const endpoint = `${API_BASE_URL}/models/${modelId}/infer`;
+        const formData = new FormData();
+        formData.append("file", file);
+        if (model.inputType === "color") {
+          formData.append("data", colorInput);
+        }
+        const response = await fetch(endpoint, {
+          method: "POST",
+          body: formData,
+        });
+        if (response.ok) {
+          setError("");
+          const data = await response.json();
+          setResult(data.output ?? data);
+        } else setError("Camera analysis failed. Check the server connection.");
+      } catch (error) {
+        setError("Camera analysis failed. Check the server connection.");
+        console.error("Error processing camera frame:", error);
       }
-      const response = await fetch(endpoint, {
-        method: "POST",
-        body: formData,
-      });
-      if (response.ok) {
-        const data = await response.json();
-        setResult(data.output ?? data);
-      }
-    } catch (error) {
-      console.error("Error processing camera frame:", error);
-    }
-  }, [model, modelId, colorInput, loading]);
+    },
+    [model, modelId, colorInput, loading],
+  );
 
   const renderOutput = () => {
     if (!result && !useCameraMode) {
       return (
-        <div className="flex-1 border rounded-lg bg-neutral-50 dark:bg-neutral-900 flex items-center justify-center text-neutral-400 min-h-[300px]">
-          {loading ? "Processing..." : "Results will appear here after running the model"}
+        <div className="flex rounded-lg bg-neutral-900 p-6 text-center items-center justify-center text-neutral-400 min-h-64">
+          {loading
+            ? "Processing..."
+            : "Choose a photo and run the model to see the result."}
         </div>
       );
     }
 
-    if (modelId === "color-analyzer") return <ColorAnalyzer result={result} />;
-    if (modelId === "edge-detector") return <EdgeDetector result={result} />;
+    if (result && modelId === "color-analyzer")
+      return <ColorAnalyzer result={result} />;
+    if (result && modelId === "edge-detector")
+      return <EdgeDetector result={result} original={previewUrl} />;
     if (modelId === "color-detector") {
       return (
-        <ColorDetector 
-          result={result} 
-          colorInput={colorInput}
-          onCameraFrame={handleCameraFrame}
-        />
+        <ColorDetector result={result} onCameraFrame={handleCameraFrame} />
       );
     }
 
@@ -165,137 +187,118 @@ export default function ModelPage({ params }: ModelPageProps) {
     );
   };
 
-  if (!isMounted || loadingModel || !model) {
-    return <div className="p-8 animate-pulse text-neutral-500">Loading component...</div>;
-  }
-
+  if (loadingModel)
+    return (
+      <main className="wrap workspace" role="status">
+        Loading model…
+      </main>
+    );
+  if (!model)
+    return (
+      <main className="wrap workspace">
+        <p role="alert">{error}</p>
+        <Link href="/models">← Model library</Link> ·{" "}
+        <button onClick={() => location.reload()}>Try again</button>
+      </main>
+    );
+  const example = examples.find((item) => item.id === modelId);
   return (
-    <div className="max-w-5xl mx-auto p-8 min-h-screen">
-      <header className="mb-10">
-        <div className="mb-4">
-          <Link
-            href="/models"
-            className="text-sm font-medium hover:text-purple-600 transition-colors"
-          >
-            ← Back to Models
-          </Link>
-        </div>
-        <div className="flex items-center gap-3 mb-3">
-          <span className="px-3 py-1 text-xs font-extralight uppercase tracking-tighter rounded-full border ">
-            {model.type}
-          </span>
-          <span className="text-sm text-neutral-400 font-mono">v{model.version}</span>
-          {model.outputType === "camera" && (
-            <span className="px-3 py-1 text-xs rounded-full bg-green-500/10 text-green-500 border border-green-500/20">
-              Live Camera
-            </span>
-          )}
-        </div>
-        <h1 className="text-5xl font-black text-neutral-900 dark:text-white tracking-tight">
-          {model.name}
-        </h1>
-        <p className="mt-4 text-lg text-neutral-600 dark:text-neutral-400 max-w-3xl leading-relaxed">
-          {model.description}
-        </p>
+    <main className="wrap workspace">
+      <header>
+        <Link href="/models">← Model library</Link>
+        <h1>{example?.name ?? model.name}</h1>
+        <p>{example?.description ?? model.description}</p>
       </header>
-
-      <section className="flex flex-col gap-8">
-        {/* Output Section */}
-        <div className="border rounded-2xl p-8 bg-white dark:bg-neutral-950 shadow-sm">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl font-bold">Inference Output</h2>
-            <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-[0.2em]">
-              {useCameraMode ? "Stream active" : "Static Analysis"}
-            </span>
-          </div>
-          {renderOutput()}
-        </div>
-
-        {/* Input & Control Section */}
-        {!useCameraMode && (
-          <div className="flex flex-col gap-6">
-            <div className="border rounded-2xl p-8 bg-neutral-950 shadow-sm">
-              <h2 className="text-xl font-bold mb-6">Configure Input</h2>
-
-              {model.inputType === "image" && (
-                <div className="space-y-6">
-                  {previewUrl && (
-                    <div className="relative w-full border rounded-xl overflow-hidden bg-neutral-900 flex items-center justify-center min-h-62.5 max-h-150">
-                      <Image
-                        src={previewUrl}
-                        alt="Preview"
-                        width={1200}
-                        height={900}
-                        unoptimized
-                        className="max-w-full max-h-150 w-auto h-auto object-contain"
-                      />
-                    </div>
-                  )}
-
-                  <label className="group border-dashed border-2 rounded-xl p-10 text-center text-neutral-400 hover:border-neutral-900 dark:hover:border-white hover:bg-neutral-50 dark:hover:bg-neutral-900 cursor-pointer block transition-all">
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleFileSelect}
-                      className="hidden"
-                    />
-                    <div className="flex flex-col items-center gap-3">
-                      <span className="text-sm font-semibold group-hover:text-neutral-900 dark:group-hover:text-white">
-                        {selectedFile ? selectedFile.name : "Select an image file to begin"}
-                      </span>
-                      <span className="text-[10px] uppercase tracking-widest opacity-50">Drag & Drop supported</span>
-                    </div>
-                  </label>
-                </div>
-              )}
-
-              {/* text input */}
-              {model.inputType === "text" && (
-                <textarea
-                  value={textInput}
-                  onChange={(e) => setTextInput(e.target.value)}
-                  placeholder="Enter text payload..."
-                  className="w-full min-h-37.5 border rounded-xl p-5 bg-neutral-50 focus:ring-2 focus:ring-neutral-200 outline-none transition-all"
+      <div className="grid gap-6 lg:grid-cols-2 items-start">
+        <section className="panel">
+          <h2>{useCameraMode ? "Target color" : "Input"}</h2>
+          {(model.inputType === "image" ||
+            (!useCameraMode && model.inputType === "color")) && (
+            <>
+              {previewUrl && (
+                <Image
+                  className="mb-4 w-full max-h-96 object-contain rounded-lg"
+                  width={800}
+                  height={600}
+                  src={previewUrl}
+                  alt="Input preview"
+                  unoptimized
                 />
               )}
-
-              {/* color input */}
-              {model.inputType === "color" && (
-                <div className="p-6 border rounded-xl">
-                  <ColorInput value={colorInput} onChange={setColorInput} />
-                </div>
-              )}
-            </div>
-
-            {/* seperate run model and input */}
-            <div className="flex items-center justify-between border rounded-2xl p-5">
-              <span className="text-xs font-bold px-4">
-                {(!selectedFile && (model.inputType === "image" || model.inputType === "color")) 
-                  ? "Awaiting input file..." 
-                  : "Ready for inference"}
-              </span>
-              <button
-                onClick={handleRunModel}
-                disabled={loading || ((model.inputType === "image" || model.inputType === "color") && !selectedFile)}
-                className="px-10 py-3 font-black text-xs uppercase tracking-widest text-white bg-neutral-700 rounded-lg hover:bg-neutral-600 transition-all disabled:opacity-20 disabled:cursor-not-allowed"
+              <label
+                className="photo-input"
+                data-dragging={dragging}
+                data-selected={!!selectedFile}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  if (!loading) setDragging(true);
+                }}
+                onDragLeave={() => setDragging(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setDragging(false);
+                  handleFileSelect(e.dataTransfer.files[0]);
+                }}
               >
-                {loading ? "Processing..." : "Run model"}
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Camera mode specific settings */}
-        {useCameraMode && model.inputType === "color" && (
-          <div className="border rounded-2xl p-8 bg-white dark:bg-neutral-950">
-            <h2 className="text-xl font-bold mb-4">Real-time Parameters</h2>
+                <input
+                  className="sr-only"
+                  type="file"
+                  accept="image/*"
+                  disabled={loading}
+                  onChange={(e) => {
+                    handleFileSelect(e.target.files?.[0]);
+                    e.target.value = "";
+                  }}
+                />
+                {selectedFile ? (
+                  "Change photo · " + selectedFile.name
+                ) : (
+                  <span>
+                    Choose a photo<small>or drag an image here</small>
+                  </span>
+                )}
+              </label>
+            </>
+          )}
+          {model.inputType === "text" && (
+            <textarea
+              aria-label="Input text"
+              className="w-full border p-4"
+              value={textInput}
+              onChange={(e) => setTextInput(e.target.value)}
+            />
+          )}
+          {model.inputType === "color" && (
             <ColorInput value={colorInput} onChange={setColorInput} />
-            <p className="text-xs text-neutral-500 mt-4 font-medium italic">
-              * The engine will continuously scan the video feed for the selected hue.
+          )}
+          <p className="my-4 text-neutral-400">
+            {useCameraMode
+              ? "Starting the camera sends frames to the analysis server."
+              : "Running this model sends your input to the analysis server."}
+          </p>
+          {!useCameraMode && (
+            <button
+              className="button primary w-full disabled:opacity-50"
+              onClick={handleRunModel}
+              disabled={
+                loading ||
+                (model.inputType === "text" ? !textInput.trim() : !selectedFile)
+              }
+            >
+              {loading ? "Processing…" : "Run model"}
+            </button>
+          )}
+          {error && (
+            <p role="alert" className="mt-3 text-red-300">
+              {error}
             </p>
-          </div>
-        )}
-      </section>
-    </div>
+          )}
+        </section>
+        <section className="panel" aria-live={useCameraMode ? "off" : "polite"}>
+          <h2>Result</h2>
+          {renderOutput()}
+        </section>
+      </div>
+    </main>
   );
 }

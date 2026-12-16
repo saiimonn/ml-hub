@@ -71,9 +71,9 @@ export default function Composer() {
             : "Try adjusting your hand angle.";
   return (
     <div className={styles.container}>
-      <section>
+      <section className="panel">
         <div className={styles.row}>
-          <h2>Camera</h2>
+          <h2 className="panel-heading">Camera</h2>
           <button className={styles.primary} onClick={running ? stop : start}>
             {running ? "Stop camera" : "Start camera"}
           </button>
@@ -95,9 +95,9 @@ export default function Composer() {
         <p role="status">{hint}</p>
         {error && <p role="alert">{error}</p>}
       </section>
-      <section>
+      <section className="panel">
         <div className={styles.row}>
-          <h2>
+          <h2 className="panel-heading">
             <label htmlFor="message">Message</label>
           </h2>
           <button

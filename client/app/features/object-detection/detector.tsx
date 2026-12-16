@@ -62,8 +62,7 @@ function stop(stream?: MediaStream) {
   stream?.getTracks().forEach((track) => track.stop());
 }
 
-const button =
-  "rounded-lg border border-neutral-400 px-5 py-3 font-semibold hover:border-purple-500 active:opacity-80 cursor-pointer focus-visible:outline-purple-500";
+const button = "button secondary";
 
 export default function Detector() {
   const file = useRef<HTMLInputElement>(null);
@@ -184,8 +183,8 @@ export default function Detector() {
   const results =
     frame?.detections.filter((item) => item.score * 100 >= threshold) ?? [];
   return (
-    <div className="grid lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)] items-start gap-8 pb-10">
-      <section aria-label="Image source">
+    <div className="grid lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)] items-start gap-6">
+      <section className="panel" aria-label="Image source">
         <div className="mb-4 flex flex-wrap items-center gap-3">
           <input
             hidden
@@ -199,10 +198,7 @@ export default function Detector() {
             }}
           />
           <button
-            className={
-              button +
-              " border-purple-700 bg-purple-700 text-white hover:bg-purple-800"
-            }
+            className="button primary"
             onClick={() => file.current?.click()}
           >
             Upload photo
@@ -219,7 +215,7 @@ export default function Detector() {
             </button>
           )}
         </div>
-        <div className="grid min-h-80 place-items-center overflow-hidden rounded-xl bg-neutral-100 dark:bg-neutral-900">
+        <div className="inset grid min-h-72 place-items-center overflow-hidden rounded-lg">
           {frame ? (
             <Preview frame={frame} threshold={threshold} />
           ) : (
@@ -233,15 +229,15 @@ export default function Detector() {
             </p>
           )}
         </div>
-        <p className="mt-3 text-neutral-600 dark:text-neutral-300">
+        <p className="mt-3 text-[var(--muted)]">
           {frame ? status + " · " : ""}COCO-SSD detects up to 20 objects per
           frame across 80 categories.
         </p>
       </section>
-      <section className="pt-3">
+      <section className="panel">
         <label
           htmlFor="confidence"
-          className="flex justify-between font-semibold"
+          className="flex justify-between font-medium"
         >
           Minimum confidence <span className="tabular-nums">{threshold}%</span>
         </label>
@@ -253,9 +249,9 @@ export default function Detector() {
           step="5"
           value={threshold}
           onChange={(e) => setThreshold(Number(e.target.value))}
-          className="my-3 w-full cursor-pointer accent-purple-600"
+          className="my-3 w-full cursor-pointer accent-[var(--accent)]"
         />
-        <h2 className="mt-5 mb-3 flex justify-between text-xl font-bold">
+        <h2 className="mt-5 flex justify-between gap-2">
           Detected objects <span>{frame ? results.length : "—"}</span>
         </h2>
         {results.length ? (
@@ -273,7 +269,7 @@ export default function Detector() {
             ))}
           </ul>
         ) : (
-          <p className="text-neutral-600 dark:text-neutral-300">
+          <p className="text-[var(--muted)]">
             {frame
               ? "No matches at this confidence. Try a clearer view or lower the threshold."
               : "Results will appear here with a confidence score for each object."}

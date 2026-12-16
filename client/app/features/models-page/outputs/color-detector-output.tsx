@@ -1,20 +1,24 @@
 "use client";
 import { useRef, useEffect, useState, useCallback } from "react";
+import type { ModelOutput } from "../types/models-page.types";
 import Image from "next/image";
 
 interface ColorDetectorProps {
-  result: any; // detection result object
-  colorInput: string; // color being detected
-  onCameraFrame?: (file: File) => void; // callback for sending frames to model
+  result: ModelOutput | null; // detection result object
+
+  onCameraFrame: (file: File) => Promise<void>; // callback for sending frames to model
 }
 
-export default function ColorDetector({ result, colorInput, onCameraFrame }: ColorDetectorProps) {
-  const videoRef = useRef<HTMLVideoElement>(null); 
-  const canvasRef = useRef<HTMLCanvasElement>(null); 
+export default function ColorDetector({
+  result,
+  onCameraFrame,
+}: ColorDetectorProps) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isCameraActive, setIsCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const animationFrameRef = useRef<number | null>(null);
+
   const lastCaptureRef = useRef<number>(0);
   const isProcessingRef = useRef(false);
 
@@ -35,7 +39,7 @@ export default function ColorDetector({ result, colorInput, onCameraFrame }: Col
     }
 
     const video = videoRef.current;
-    if (video.readyState < 2) { 
+    if (video.readyState < 2) {
       isProcessingRef.current = false;
       return;
     }
@@ -46,18 +50,28 @@ export default function ColorDetector({ result, colorInput, onCameraFrame }: Col
 
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-    canvas.toBlob((blob) => {
-      if (blob) {
-        onCameraFrame(new File([blob], "frame.jpg", { type: "image/jpeg" }));
-      }
-      setTimeout(() => (isProcessingRef.current = false), 50);
-    }, "image/jpeg", 0.75);
+    canvas.toBlob(
+      async (blob) => {
+        try {
+          if (blob && streamRef.current) {
+            await onCameraFrame(
+              new File([blob], "frame.jpg", { type: "image/jpeg" }),
+            );
+          }
+        } finally {
+          isProcessingRef.current = false;
+        }
+      },
+      "image/jpeg",
+      0.75,
+    );
   }, [onCameraFrame]);
 
-  const renderLoop = useCallback(() => {
-    captureFrame();
-    animationFrameRef.current = requestAnimationFrame(renderLoop);
-  }, [captureFrame]);
+  useEffect(() => {
+    if (!isCameraActive) return;
+    const timer = setInterval(captureFrame, 110);
+    return () => clearInterval(timer);
+  }, [captureFrame, isCameraActive]);
 
   const startCamera = async () => {
     try {
@@ -78,7 +92,6 @@ export default function ColorDetector({ result, colorInput, onCameraFrame }: Col
       streamRef.current = stream;
       setIsCameraActive(true);
       setCameraError(null);
-      animationFrameRef.current = requestAnimationFrame(renderLoop);
     } catch (err) {
       console.error("Camera error:", err);
       setCameraError("Unable to access camera. Check permissions.");
@@ -90,10 +103,6 @@ export default function ColorDetector({ result, colorInput, onCameraFrame }: Col
       streamRef.current.getTracks().forEach((t) => t.stop());
       streamRef.current = null;
     }
-    if (animationFrameRef.current) {
-      cancelAnimationFrame(animationFrameRef.current);
-      animationFrameRef.current = null;
-    }
     setIsCameraActive(false);
     isProcessingRef.current = false;
   }, []);
@@ -104,30 +113,28 @@ export default function ColorDetector({ result, colorInput, onCameraFrame }: Col
 
   return (
     <div className="flex-1 space-y-4">
-      <div className="border rounded-lg p-4 bg-neutral-200 h-full">
-        <div className="flex items-center justify-between mb-3 text-black">
-          <h3 className="text-sm font-semibold">Live Camera Feed</h3>
+      <div className="rounded-lg bg-neutral-900 p-4">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-sm font-semibold">Camera feed</h3>
           {isCameraActive ? (
             <button
               onClick={stopCamera}
               className="px-4 py-2 text-sm font-semibold bg-red-500 text-white rounded-lg hover:bg-red-600 transition"
             >
-              Stop Camera
+              Stop camera
             </button>
           ) : (
             <button
               onClick={startCamera}
-              className="px-4 py-2 text-sm font-semibold bg-green-500 text-white rounded-lg hover:bg-green-600 transition"
+              className="px-4 py-2 text-sm font-semibold primary rounded-lg min-h-11 transition"
             >
-              Start Camera
+              Start camera
             </button>
           )}
         </div>
 
         {cameraError && (
-          <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
-            {cameraError}
-          </div>
+          <div className="p-3 text-red-300 text-sm">{cameraError}</div>
         )}
 
         {/* Hidden video element as source for canvas */}
@@ -140,16 +147,23 @@ export default function ColorDetector({ result, colorInput, onCameraFrame }: Col
         {result && isCameraActive ? (
           <div
             className={`p-4 mt-4 border rounded-lg ${
-              result.detection_found ? "bg-green-50 border-green-500" : "bg-red-50 border-red-500"
+              result.detection_found
+                ? "text-green-300 border-neutral-700"
+                : "text-neutral-300 border-neutral-700"
             }`}
           >
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-semibold text-black">
-                  {result.detection_found ? "Color Detected" : "Color Not Found"}
+                <p className="text-sm font-semibold ">
+                  {result.detection_found
+                    ? "Color detected"
+                    : "Color not found"}
                 </p>
-                <p className="text-xs text-black">
-                  Searching for: <span className="font-mono font-bold">{result.color_detected}</span>
+                <p className="text-xs ">
+                  Searching for:{" "}
+                  <span className="font-mono font-bold">
+                    {result.color_detected}
+                  </span>
                 </p>
               </div>
 
@@ -162,7 +176,7 @@ export default function ColorDetector({ result, colorInput, onCameraFrame }: Col
             {result.annotated_image && (
               <div className="border rounded-lg overflow-hidden bg-white mt-3">
                 <Image
-                  src={`data:image/png;base64,${result.annotated_image}`}
+                  src={`data:image/jpeg;base64,${result.annotated_image}`}
                   alt="Detection Result"
                   width={800}
                   height={600}
@@ -174,7 +188,11 @@ export default function ColorDetector({ result, colorInput, onCameraFrame }: Col
           </div>
         ) : (
           <div className="w-full h-auto">
-            <h1 className="text-lg font-semibold text-black text-center">Camera not active</h1>
+            <p className="py-16 text-center">
+              {isCameraActive
+                ? "Waiting for frames…"
+                : "Start the camera to see tracked colors."}
+            </p>
           </div>
         )}
       </div>

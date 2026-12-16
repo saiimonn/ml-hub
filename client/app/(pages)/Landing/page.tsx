@@ -1,10 +1,5 @@
-import LandingPage from "../../features/landing-page/landing-page";
+import { redirect } from "next/navigation";
 
-
-const Landing = () => {
-  return (
-    <LandingPage />
-  )
+export default function Landing() {
+  redirect("/");
 }
-
-export default Landing;
