@@ -1,0 +1,31 @@
+import { expect, test } from "@playwright/test";
+
+test("text project persists locally and CSV import replaces only valid data", async ({ page }) => {
+  await page.goto("/models/text-classifier");
+  const controls = page.getByText(/Projects and CSV/);
+  const button = name => page.getByRole("button", { name, exact: true });
+  await button("Train model").click();
+  await controls.click();
+  await page.getByLabel("Project name").fill("Tickets");
+  await button("Save project").click();
+  await expect(page.getByText(/Saved “Tickets”/)).toBeVisible();
+  await page.reload();
+  await controls.click();
+  await button("Open Tickets").click();
+  await expect(page.getByText("Closest class · Delivery")).toBeVisible();
+  const download = page.waitForEvent("download");
+  await button("Export CSV").click();
+  expect((await download).suggestedFilename()).toBe("Tickets.csv");
+  const file = page.locator('input[type="file"]');
+  const upload = text => file.setInputFiles({ name: "fruit.csv", mimeType: "text/csv", buffer: Buffer.from(text) });
+  await upload("bad,data");
+  await expect(page.getByText(/Expected two columns/)).toBeVisible();
+  await expect(page.getByText("Closest class · Delivery")).toBeVisible();
+  await upload("class,message\nRed,apple\nRed,cherry\nYellow,banana\nYellow,lemon");
+  await expect(page.getByRole("textbox", { name: "Class 1", exact: true })).toHaveValue("Red");
+  await button("Train model").click();
+  await page.getByLabel("Test a message").fill("apple");
+  await expect(page.getByText("Closest class · Red")).toBeVisible();
+  expect(await page.pageErrors()).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

@@ -104,6 +104,64 @@ function Hand({ letter }: { letter: boolean }) {
 }
 
 export default function Preview({ id }: { id: string }) {
+  if (id === "network-playground")
+    return (
+      <svg className={styles.graph} viewBox="0 0 240 192" aria-hidden="true">
+        <rect width="240" height="192" fill="#30271e" />
+        <path d="M0 45Q60 -2 126 43T240 40V144Q192 191 126 150T0 152Z" fill="#362957" />
+        <g stroke="#ebd7ff" strokeWidth="1.5" fill="none" strokeDasharray="4 4">
+          <path d="M0 45Q60 -2 126 43T240 40M0 152Q60 109 126 150T240 144" />
+        </g>
+        {[42, 81, 120, 159, 198].map((x, i) => {
+          const y = [80, 78, 98, 112, 105][i];
+          return (
+            <g key={x} fill="#ffc578">
+              <circle cx={x} cy={y} r="8" fill="#c0a0ff" />
+              <circle cx={x - 14} cy={y + 19} r="6" fill="#c0a0ff" />
+              <rect x={x - 8} y={y + (i < 3 ? 67 : -84)} width="14" height="14" rx="2" />
+            </g>
+          );
+        })}
+      </svg>
+    );
+  if (id === "audio-classifier")
+    return (
+      <svg className={styles.graph} viewBox="0 0 240 192" aria-hidden="true">
+        <rect width="240" height="192" fill="#192626" />
+        {[8, 21, 37, 23, 58, 34, 72, 51, 32, 43, 17, 8, 14, 39, 60, 24, 33, 22, 8].map((h, i) => (
+          <rect key={i} x={18 + 11 * i} y={96 - h} width="6" height={h * 2} rx="3"
+            fill={i < 11 ? "#95e2cf" : "#c0a0ff"} />
+        ))}
+      </svg>
+    );
+  if (id === "decision-tree")
+    return (
+      <svg className={styles.graph} viewBox="0 0 240 192" aria-hidden="true">
+        <rect width="240" height="192" fill="#221f2c" />
+        <path d="M120 38V62H60V94M60 94V126H29V155M60 126H91V155M180 94V126H149V155"
+          fill="none" stroke="#8f86a8" strokeWidth="3" />
+        <path d="M120 38V62H180V126H211V155" fill="none" stroke="#ffc578" strokeWidth="4" />
+        {[120, 60, 180, 29, 91, 149, 211].map((x, i) => (
+          <rect key={x} x={x - 20} y={i === 0 ? 22 : i < 3 ? 79 : 142} width="40" height="26" rx="6"
+            fill={[0, 2, 6].includes(i) ? "#ffc578" : "#c0a0ff"} />
+        ))}
+      </svg>
+    );
+  if (id === "embedding-explorer")
+    return (
+      <svg className={styles.graph} viewBox="0 0 240 192" aria-hidden="true">
+        <rect width="240" height="192" fill="#171d29" />
+        {["#c0a0ff", "#8bbfff", "#80d6bf"].map((fill, i) => (
+          <g key={fill} fill={fill} transform={["translate(53 60)", "translate(180 70)", "translate(104 141)"][i]}>
+            {[[5, 8], [-21, 17], [-11, -10], [15, -17], [30, 5], [0, 28]].map(([x,y]) => (
+              <circle key={x} cx={x} cy={y} r="6" />
+            ))}
+          </g>
+        ))}
+        <path d="M58 68L93 55" stroke="#fff" strokeDasharray="3 3" />
+        <path d="M106 41 120 55 106 69 92 55Z" fill="none" stroke="#ffc578" strokeWidth="3" />
+      </svg>
+    );
   if (id === "sentiment-analysis")
     return (
       <svg className={styles.graph} viewBox="0 0 240 192" aria-hidden="true">

@@ -13,7 +13,7 @@ const satoshi = localFont({
 export const metadata: Metadata = {
   title: "ML Hub · Interactive machine learning",
   description:
-    "Explore how models read text, photos and sketches. Train a classifier or see inside a neural network.",
+    "Explore text, vision, audio and tabular data. Train a classifier, trace a decision tree or watch a neural network learn.",
 };
 export default function RootLayout({
   children,

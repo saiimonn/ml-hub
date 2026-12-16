@@ -12,7 +12,7 @@ export default function Hero() {
         </h1>
         <div className={styles.caption}>
           <p>
-            Try machine learning with a sentence, a sketch, a photo or your camera.
+            Try machine learning with text, images, audio and tabular data.
           </p>
           <div className={styles.actions}>
             <Link href="/models" className="button primary">

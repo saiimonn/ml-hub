@@ -5,7 +5,8 @@
 ## Site map and flow
 
 - The library groups tasks under All, Explore, Train and Visualize. The input filter stays in the URL and carries across compatible tasks. Each entry identifies the input and whether processing happens on the device or on the analysis server.
-- On `/models/visualize`, open the digit network with an example or compare phrase weights in sentiment analysis. Keep drawing and text editing available beside the result. Training a text classifier starts from editable examples and lasts for the current page session.
+- On `/models/visualize`, inspect the digit network, compare phrase weights or explore sentence vectors. The network playground, decision tree and audio classifier also appear in Train. Keep sample data available before file selection or device permission.
+- Text projects save only on request. Show unsaved edits near Projects and CSV. CSV exchanges training examples, while browser projects also remember the test message and trained state.
 
 - The home page at `/` introduces the workbench, links to the library and explains the three model workflows. The old `/Landing` URL redirects home.
 - The transparent navbar overlays the hero. The ML Hub wordmark stays on one line at every screen size. [Griflan](https://www.awwwards.com/sites/griflan-2/) inspired the type scale and [Sakazuki](https://www.awwwards.com/sites/sakazuki/) informed the open background.

@@ -4,22 +4,22 @@ import styles from "./landing.module.css";
 
 const features = [
   {
-    id: "sentiment-analysis",
-    title: "Edit a review",
+    id: "network-playground",
+    title: "Train a neural network",
     description:
-      "Remove a word and see which phrases change the sentiment score.",
+      "Move a point or change a layer and watch the decision boundary shift.",
   },
   {
-    id: "text-classifier",
-    title: "Train a text classifier",
+    id: "audio-classifier",
+    title: "Compare two sounds",
     description:
-      "Give each category a few examples, then test a new message.",
+      "Start with two chimes, then try an audio clip of your own.",
   },
   {
-    id: "digit-recognition#network",
-    title: "Look inside a network",
+    id: "decision-tree",
+    title: "Trace a decision",
     description:
-      "Draw a digit and follow the pixels through 96 neurons to a prediction.",
+      "Choose a table and follow each rule from the first split to a prediction.",
   },
 ];
 const steps = [
@@ -29,7 +29,7 @@ const steps = [
   ],
   [
     "Add your input",
-    "Write a sentence, upload a photo, draw a digit or start the camera. For training, add examples for each class.",
+    "Start with a sample or bring your own text, photo, sound or CSV. For classification, add examples for each class.",
   ],
   [
     "Explore the results",
