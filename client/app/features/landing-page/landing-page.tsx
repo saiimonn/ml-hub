@@ -4,32 +4,32 @@ import styles from "./landing.module.css";
 
 const features = [
   {
-    id: "image-classifier",
-    title: "Trainable models",
+    id: "sentiment-analysis",
+    title: "Edit a review",
     description:
-      "Teach a classifier to recognize your own categories using photos or webcam snapshots.",
+      "Remove a word and see which phrases change the sentiment score.",
   },
   {
-    id: "color-analyzer",
-    title: "Image analysis",
+    id: "text-classifier",
+    title: "Train a text classifier",
     description:
-      "Extract a color palette from a photo and see how much of the image each color covers.",
+      "Give each category a few examples, then test a new message.",
   },
   {
-    id: "object-detection",
-    title: "Live detection",
+    id: "digit-recognition#network",
+    title: "Look inside a network",
     description:
-      "Point your camera at everyday objects and see their labels and confidence scores.",
+      "Draw a digit and follow the pixels through 96 neurons to a prediction.",
   },
 ];
 const steps = [
   [
     "Choose a model",
-    "Start with a sample image or pick a tool from the model library.",
+    "Pick a tool by input, or open the workbench to compare sample photos.",
   ],
   [
     "Add your input",
-    "Upload a photo, draw a digit, or start the camera. For a trainable model, add examples for each class.",
+    "Write a sentence, upload a photo, draw a digit or start the camera. For training, add examples for each class.",
   ],
   [
     "Explore the results",
@@ -42,7 +42,7 @@ export default function LandingPage() {
     <main className={styles.home}>
       <Hero />
       <section className={`wrap ${styles.features}`}>
-        <h2>Features</h2>
+        <h2>Try an experiment</h2>
         <div className={styles.columns}>
           {features.map(({ id, title, description }) => (
             <Link key={id} href={`/models/${id}`}>

@@ -1,4 +1,5 @@
-import ModelsPage from "@/app/features/models-page/models-page";
-export default function Catalog() {
-  return <ModelsPage filter="trainable" />;
+import ModelsPage, { type CatalogProps } from "@/app/features/models-page/models-page";
+
+export default function Catalog({ searchParams }: CatalogProps) {
+  return <ModelsPage filter="trainable" searchParams={searchParams} />;
 }

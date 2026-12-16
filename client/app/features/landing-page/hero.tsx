@@ -12,12 +12,11 @@ export default function Hero() {
         </h1>
         <div className={styles.caption}>
           <p>
-            Experiment with computer vision using your camera, photos, or a
-            quick sketch.
+            Try machine learning with a sentence, a sketch, a photo or your camera.
           </p>
           <div className={styles.actions}>
-            <Link href="/playground" className="button primary">
-              Open workbench
+            <Link href="/models" className="button primary">
+              Explore models
               <svg
                 width="20"
                 height="20"
@@ -30,8 +29,8 @@ export default function Hero() {
                 <path d="M3 10h14m-6-6 6 6-6 6" />
               </svg>
             </Link>
-            <Link href="/models" className="button">
-              All models
+            <Link href="/playground" className="button">
+              Workbench
             </Link>
           </div>
         </div>

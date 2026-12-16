@@ -1,17 +1,17 @@
 import Link from "next/link";
 import ModelPreview from "./model-preview";
 import type { Sample } from "../landing-page/samples";
-import { examples } from "./catalog";
-import { ModelIndex, ModelLink, type Entry } from "./model-index";
+import { examples, viewLink, views, type View } from "./catalog";
+import { ModelIndex, ModelLink, InputFilter, type Entry } from "./model-index";
 import styles from "./library.module.css";
-
-const tabs = ["All", "Analytical", "Trainable"];
 
 export default function Library(
   props:
     | { sample: Sample }
     | {
-        filter?: string;
+        filter: View;
+        input: string;
+        inputs: string[];
         models: Entry[];
         children: React.ReactNode;
       },
@@ -50,26 +50,27 @@ export default function Library(
       </section>
     );
   }
-  const { filter, models, children } = props;
+  const { filter, models, children, inputs, input } = props;
   return (
     <section id="library">
       <div className={styles.header}>
         <h1>Models</h1>
-        <nav aria-label="Model category">
-          {tabs.map((tab, i) => (
-            <Link
-              key={tab}
-              href={i ? "/models/" + tab.toLowerCase() : "/models"}
-              aria-current={
-                (filter ?? "all") === tab.toLowerCase() ? "page" : undefined
-              }
-            >
-              {tab}
-            </Link>
-          ))}
-        </nav>
+        <div className={styles.filters}>
+          <nav aria-label="Model category">
+            {(Object.keys(views) as View[]).map((key) => (
+              <Link
+                key={key}
+                href={viewLink(key, input)}
+                aria-current={filter === key ? "page" : undefined}
+              >
+                {views[key]}
+              </Link>
+            ))}
+          </nav>
+          <InputFilter inputs={inputs} input={input} />
+        </div>
       </div>
-      <ModelIndex key={filter ?? "all"}>
+      <ModelIndex key={filter + input} initial={models[0]}>
         <ModelRows models={models} />
         {children}
       </ModelIndex>
@@ -79,9 +80,6 @@ export default function Library(
 
 export function ModelRows({ models }: { models: Entry[] }) {
   return models.map((model) => (
-    <ModelLink
-      key={model.id}
-      model={examples.find((item) => item.id === model.id) ?? model}
-    />
+    <ModelLink key={model.id} model={model} />
   ));
 }

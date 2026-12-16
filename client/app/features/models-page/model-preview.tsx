@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { Sample } from "../landing-page/samples";
+import Preview from "./preview";
 
 export default function ModelPreview({
   id,
@@ -10,6 +11,13 @@ export default function ModelPreview({
 }) {
   const { file, label, palette, detection: d } = sample;
   switch (id) {
+    case "sentiment-analysis":
+    case "digit-recognition":
+      return (
+        <span className="model-preview" aria-hidden="true">
+          <Preview id={id} />
+        </span>
+      );
     case "edge-detector":
       return (
         <Image

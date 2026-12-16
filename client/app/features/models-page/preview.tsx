@@ -104,6 +104,37 @@ function Hand({ letter }: { letter: boolean }) {
 }
 
 export default function Preview({ id }: { id: string }) {
+  if (id === "sentiment-analysis")
+    return (
+      <svg className={styles.graph} viewBox="0 0 240 192" aria-hidden="true">
+        <rect width="240" height="192" fill="#211d2a" />
+        <text x="24" y="66" fill="#c0a0ff" fontSize="35" fontWeight="550">
+          Good.
+        </text>
+        <text x="24" y="110" fill="#f4f4f2" fontSize="35" fontWeight="550">
+          <tspan fill="#ffc578">Not </tspan>good.
+        </text>
+        <rect x="24" y="140" width="125" height="9" rx="3" fill="#ffc578" />
+        <rect x="152" y="140" width="64" height="9" rx="3" fill="#c0a0ff" />
+      </svg>
+    );
+  if (id === "text-classifier")
+    return (
+      <svg className={styles.graph} viewBox="0 0 240 192" aria-hidden="true">
+        <rect width="240" height="192" fill="#162424" />
+        <g fill="#a8dfd3">
+          <rect x="23" y="30" width="168" height="44" rx="10" />
+          <rect x="49" y="87" width="168" height="44" rx="10" fill="#c0a0ff" />
+        </g>
+        <g fill="#151519" fontWeight="550" fontSize="21">
+          <text x="38" y="59">Track my order</text>
+          <text x="65" y="116">Reset my login</text>
+        </g>
+        <g fill="#a8dfd3">
+          {[30, 46, 62].map(x => <circle key={x} cx={x} cy="154" r="5" />)}
+        </g>
+      </svg>
+    );
   if (id === "sign-language" || id === "gesture-classifier")
     return <Hand letter={id === "sign-language"} />;
   if (id === "digit-recognition")
