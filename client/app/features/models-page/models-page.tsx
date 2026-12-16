@@ -10,6 +10,16 @@ interface ModelsPageProps {
 const ModelsPage = async({ filter }: ModelsPageProps) => {
   let unavailable = false;
   const models = [];
+  if (filter !== "trainable") models.push({
+    id: "object-detection",
+    name: "Object Detection",
+    description: "Locate everyday objects in a photo or live camera feed with labeled boxes and confidence scores.",
+    version: "1.0",
+    category: "analytical",
+    type: "Vision",
+    inputType: "image",
+    outputType: "detections",
+  });
   if (filter !== "trainable") {
     models.push({
       id: "sign-language",
@@ -92,7 +102,7 @@ const ModelsPage = async({ filter }: ModelsPageProps) => {
 
       {unavailable && (
         <p role="status" className="mb-6 text-center">
-          Some analytical models are unavailable. Refresh to try again.
+          Some server models are unavailable. Refresh to try again.
         </p>
       )}
       {models.length > 0 ? (
