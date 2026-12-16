@@ -1,0 +1,76 @@
+.classifier {
+  padding-bottom: 4rem;
+  & h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+  & p {
+    color: var(--color-neutral-600);
+  }
+  & article,
+  & button,
+  & input {
+    border: 1px solid var(--color-neutral-300);
+    border-radius: 0.6rem;
+  }
+  & article {
+    padding: 1.25rem;
+  }
+  & button,
+  & input {
+    padding: 0.65rem 1rem;
+    font-weight: 600;
+  }
+  & input {
+    flex: 1;
+    min-width: 0;
+  }
+  & button {
+    cursor: pointer;
+  }
+  & button:enabled:hover {
+    border-color: var(--color-purple-500);
+  }
+  & button:enabled:active {
+    opacity: 0.8;
+  }
+  & button:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+  & :focus-visible {
+    outline: 2px solid var(--color-purple-500);
+    outline-offset: 2px;
+  }
+  & .primary {
+    background: var(--color-purple-700);
+    color: white;
+    border: none;
+  }
+  & .primary:enabled:hover {
+    background: var(--color-purple-800);
+  }
+  & .sample {
+    position: relative;
+    overflow: hidden;
+    padding: 0;
+  }
+  & .sample span {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 1.25rem;
+    background: #000b;
+    color: white;
+  }
+  @media (prefers-color-scheme: dark) {
+    & p {
+      color: var(--color-neutral-300);
+    }
+    & article,
+    & button,
+    & input {
+      border-color: var(--color-neutral-700);
+    }
+  }
+}

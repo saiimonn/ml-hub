@@ -18,8 +18,27 @@ A full-stack machine learning application that provides interactive access to va
 ### Backend
 - **Framework:** FastAPI with Python
 - **Deployment:** Render
-- **Models:** Color Analyzer, Edge Detector, Color Detector, Image Classifier
+- **Models:** Color Analyzer, Edge Detector, Color Detector
 - **Libraries:** OpenCV, Scikit-learn, NumPy, Pillow
+
+## Train an image classifier
+
+On desktop, open **Models → Trainable Models → Image Classifier** or go directly to `/models/image-classifier`. This page works without the Python server.
+
+1. Name at least two classes. Upload photos or start the camera and capture frames. Each class accepts 2–100 examples.
+2. Select **Train model**. The browser downloads MobileNet on first use and trains a small classifier locally. Images stay on the device.
+3. Test a new photo or use the live camera. The scores compare only the classes you supplied, even for unrelated inputs.
+4. Wait for **Saved in this browser** before closing the tab. The most recent project opens automatically. Use **Saved projects** to switch or **New project** to start another.
+
+### Save and transfer projects
+
+ML Hub stores drafts, training photos and trained classifiers in IndexedDB for this browser profile and site. Clearing site data removes them. Keep a backup before switching devices or browsers. If autosave fails, export your project before leaving.
+
+- **Export project** downloads a ZIP with project settings, class names, training images and the trained classifier when available. It includes the 224 × 224 cropped JPEG samples used for training. Only share it if you intend to share those photos. Project exports support up to 64 MiB of content.
+- **Import project** opens an ML Hub project ZIP as a separate copy. Trained projects can predict immediately once MobileNet loads. Editing classes or examples clears the classifier so you can train again from the saved samples. Training starts from scratch each time.
+- **Export model** downloads only the TensorFlow.js classifier and labels for external use. This ZIP cannot restore a project.
+
+The model ZIP contains a TensorFlow.js classifier (`model.json` and `weights.bin`). The JSON includes ordered labels and MobileNet settings in `userDefinedMetadata`. To reuse the classifier, center-crop images to a square, resize to 224 × 224 and pass MobileNet v1 (alpha 0.5) embeddings from `infer(image, true)` to the classifier. MobileNet itself is downloaded separately.
 
 ## Local Development Setup
 
