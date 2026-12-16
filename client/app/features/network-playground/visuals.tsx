@@ -99,7 +99,7 @@ export function Connections({ network }: { network: Network }) {
       className={styles.diagram}
       viewBox="0 0 360 160"
       role="img"
-      aria-label={`2 inputs, ${network.length - 1} hidden layers with ${network[0].length} neurons each, 1 output`}
+      aria-label={`2 inputs, ${network.length - 1} hidden ${network.length === 2 ? "layer" : "layers"} with ${network[0].length} neurons each, 1 output`}
     >
       {network.map((layer, l) =>
         layer.map((row, j) =>

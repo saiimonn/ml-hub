@@ -93,6 +93,15 @@ test("home, catalog coverage and compatible filters", async ({ page }) => {
     await expect(links).toHaveCount(titles.length);
     for (const title of titles) await expect(links.filter({ hasText: title })).toHaveCount(1);
   }
+  for (const [input, title] of [
+    ["Points", "Neural network playground"],
+    ["CSV", "Decision tree"],
+    ["Audio", "Audio classifier"],
+  ]) {
+    await page.getByLabel("Filter by input").selectOption(input);
+    await expect(links).toHaveCount(1);
+    await expect(links).toContainText(title);
+  }
 });
 
 test("outage preserves the sample and retry restores real analysis", async ({ page }) => {
