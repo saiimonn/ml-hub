@@ -9,7 +9,7 @@ export default function TextClassifierPage() {
         <h1>Text classifier</h1>
         <p>
           Sort support messages or teach your own categories. Training runs in
-          your browser. Leaving or reloading clears your edits and model.
+          your browser. Save a project here to keep your work on this device.
         </p>
       </header>
       <TextClassifier />
