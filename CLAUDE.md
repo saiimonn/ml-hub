@@ -42,7 +42,7 @@ Reuse an existing virtual environment by starting at the activation step inside 
 
 ## Verify changes
 
-1. For client changes, run these checks from `client/`. The Node tests cover digits, fingerspelling and gestures.
+1. For client changes, run these checks from `client/`. The Node tests cover the catalog, text models, digit network, fingerspelling and gestures.
 
    ```sh
    npm run lint

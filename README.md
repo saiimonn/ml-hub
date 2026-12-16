@@ -14,9 +14,9 @@ Choose **Explore**, **Train** or **Visualize** in the [library](https://mlfolio-
 
 | Try | What to look for |
 | --- | --- |
-| [Sentiment analysis](/client/app/features/sentiment) at `/models/sentiment-analysis` | Remove “not” and compare phrase weights with single words. Both logistic regressions learn from 96 synthetic English reviews. Their limited vocabulary can miss nuance or sarcasm. |
-| [Text classifier](/client/app/features/text-classifier) at `/models/text-classifier` | Train on the starter messages, then try your own. Scores measure TF-IDF cosine similarity to each class. Editing examples requires retraining. Leaving the page discards the session. |
-| Neural network at `/models/digit-recognition#network` | Start with a 7, switch examples or draw, then compare input pixels, hidden activations and output scores. |
+| [Sentiment analysis](https://mlfolio-sai.vercel.app/models/sentiment-analysis) | Remove “not” and compare phrase weights with single words. Both logistic regressions learn from 96 synthetic English reviews. Their limited vocabulary can miss nuance or sarcasm. |
+| [Text classifier](https://mlfolio-sai.vercel.app/models/text-classifier) | Train on the starter messages, then try your own. Scores measure TF-IDF cosine similarity to each class. Editing examples requires retraining. Leaving the page discards the session. |
+| [Neural network visualizer](https://mlfolio-sai.vercel.app/models/digit-recognition#network) | Start with a 7, switch examples or draw, then compare input pixels, hidden activations and output scores. |
 
 These three demos run in the browser. Edge detection, color analysis and color tracking send input to the analysis server.
 
@@ -113,10 +113,12 @@ The model ZIP contains a TensorFlow.js classifier (`model.json` and `weights.bin
    npm run dev
    ```
 
+Open `http://localhost:3000`. From `client/`, run `npm run lint`,
+`node --test scripts/*.test.mjs tests/*.test.mjs` and `npm run build` to check the client.
+
 With both servers running, run `node scripts/check-analysis.mjs` from `client/`.
 To check a deployment, append its frontend URL. This submits a synthetic test
 image to all three analysis models without using a camera or personal photos.
-   The frontend will run on `http://localhost:3000`
 
 ## Project Structure
 
