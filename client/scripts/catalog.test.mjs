@@ -11,10 +11,19 @@ test("task changes retain compatible input filters", () => {
 test("text tools work without the analysis server and are filtered by task", () => {
   const text = catalog("all", "Text");
   assert.equal(text.includeServer, false);
-  assert.deepEqual(text.models.map(m => m.id), ["sentiment-analysis", "text-classifier"]);
+  assert.deepEqual(text.models.map(m => m.id).sort(), ["embedding-explorer", "sentiment-analysis", "text-classifier"]);
   assert.equal(catalog("trainable", "Text").models[0].id, "text-classifier");
-  assert.equal(catalog("analytical", "Text").models[0].id, "sentiment-analysis");
+  assert.deepEqual(catalog("analytical", "Text").models.map(m => m.id).sort(), ["embedding-explorer", "sentiment-analysis"]);
   assert.equal(catalog("visualize", "Sketch").models[0].href, "/models/digit-recognition#network");
+});
+
+test("the new inputs lead to local labs with both training and visualization", () => {
+  for (const [input, id] of [["Audio", "audio-classifier"], ["CSV", "decision-tree"], ["Points", "network-playground"]]) {
+    for (const view of ["trainable", "visualize"]) {
+      assert.ok(catalog(view, input).models.some(model => model.id === id));
+      assert.equal(catalog(view, input).includeServer, false);
+    }
+  }
 });
 
 test("each offered filter has a local preview, even during outages", () => {

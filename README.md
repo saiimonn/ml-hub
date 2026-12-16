@@ -1,6 +1,6 @@
 # ML Hub
 
-Explore machine learning with text, sketches, photos and live video. Try a sample, inspect a prediction or train a classifier with your own examples.
+Explore machine learning with text, images, sound, points and tabular data. Try a sample, inspect a prediction or train a classifier with your own examples.
 
 ## Live Demo
 
@@ -15,10 +15,28 @@ Choose **Explore**, **Train** or **Visualize** in the [library](https://mlfolio-
 | Try | What to look for |
 | --- | --- |
 | [Sentiment analysis](https://mlfolio-sai.vercel.app/models/sentiment-analysis) | Remove “not” and compare phrase weights with single words. Both logistic regressions learn from 96 synthetic English reviews. Their limited vocabulary can miss nuance or sarcasm. |
-| [Text classifier](https://mlfolio-sai.vercel.app/models/text-classifier) | Train on the starter messages, then try your own. Scores measure TF-IDF cosine similarity to each class. Editing examples requires retraining. Leaving the page discards the session. |
+| [Text classifier](https://mlfolio-sai.vercel.app/models/text-classifier) | Train on messages, then compare TF-IDF cosine similarity to each class. Open Projects and CSV to save your work or import labeled examples. |
+| [Embedding explorer](https://mlfolio-sai.vercel.app/models/embedding-explorer) | Compare a phrase with 18 example sentences. A small context model covers food, music and travel. Search uses 21 dimensions. The PCA map shows two. |
+| [Neural network playground](https://mlfolio-sai.vercel.app/models/network-playground) | Train a network on clusters, rings or XOR. Change the points, layers, neurons or learning rate. Accuracy measures the training points. |
+| [Audio classifier](https://mlfolio-sai.vercel.app/models/audio-classifier) | Start with generated chimes or use your own clips. Compare two sound classes by frequency content. The model ignores rhythm. |
+| [Decision tree](https://mlfolio-sai.vercel.app/models/decision-tree) | Train on a sample or a CSV with 4–500 rows and 2–12 columns. Choose a categorical target, change feature values and trace the rules behind the result. |
 | [Neural network visualizer](https://mlfolio-sai.vercel.app/models/digit-recognition#network) | Start with a 7, switch examples or draw, then compare input pixels, hidden activations and output scores. |
 
-These three demos run in the browser. Edge detection, color analysis and color tracking send input to the analysis server.
+These demos run in the browser. Edge detection, color analysis and color tracking send input to the analysis server.
+
+### Save a text project
+
+Under **Projects and CSV**, name the project and choose **Save project**. This stores the training examples and test message for the current browser and site. Opening a trained project rebuilds the model from those examples. Edits require another save. Clearing site data deletes local copies.
+
+**Export CSV** downloads labeled examples only. The file uses UTF-8 and two columns named `class` and `message`. To import it, provide at least two classes and two distinct messages per class. Keep one message per line, up to 50 classes, 5,000 messages and 512 KB. For example, save these rows in a CSV file.
+
+```csv
+class,message
+Delivery,Track my order
+Delivery,Missing package
+Billing,Refund my payment
+Billing,Duplicate charge
+```
 
 ## Architecture
 

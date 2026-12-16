@@ -4,6 +4,10 @@ import { promisify } from "node:util";
 
 // The catalog assertion below makes adding a model without a smoke check fail.
 const models = {
+  "network-playground": ["Neural network playground", "Start training"],
+  "audio-classifier": ["Audio classifier", "Train model"],
+  "decision-tree": ["Decision tree", "Train tree"],
+  "embedding-explorer": ["Embedding explorer", "Sweet dessert"],
   "sentiment-analysis": ["Sentiment analysis", "Write a review"],
   "text-classifier": ["Text classifier", "Train model"],
   "digit-recognition": ["Digit recognition", "Try digit 7"],
@@ -78,16 +82,16 @@ test("home, catalog coverage and compatible filters", async ({ page }) => {
   expect(await links.evaluateAll(nodes => nodes.map(node => node.pathname).sort()))
     .toEqual(Object.keys(models).map(id => "/models/" + id).sort());
   await page.getByLabel("Filter by input").selectOption("Text");
-  await expect(links).toHaveCount(2);
-  for (const [label, path, title] of [
-    ["Explore", "analytical", "Sentiment analysis"],
-    ["Train", "trainable", "Text classifier"],
-    ["Visualize", "visualize", "Sentiment analysis"],
+  await expect(links).toHaveCount(3);
+  for (const [label, path, titles] of [
+    ["Explore", "analytical", ["Embedding explorer", "Sentiment analysis"]],
+    ["Train", "trainable", ["Text classifier"]],
+    ["Visualize", "visualize", ["Embedding explorer", "Sentiment analysis"]],
   ]) {
     await page.getByRole("link", { name: label, exact: true }).click();
     await expect(page).toHaveURL("/models/" + path + "?input=Text");
-    await expect(links).toHaveCount(1);
-    await expect(links).toContainText(title);
+    await expect(links).toHaveCount(titles.length);
+    for (const title of titles) await expect(links.filter({ hasText: title })).toHaveCount(1);
   }
 });
 

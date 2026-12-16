@@ -1,6 +1,6 @@
 # ML Hub
 
-ML Hub is a machine learning playground for text, sketches, photos and live video. Next.js serves the UI and browser models. FastAPI handles edge detection, color analysis and color tracking. Keep browser models usable when the API is slow or offline.
+ML Hub is a machine learning playground for text, vision, audio, point sets and tabular data. Next.js serves the UI and browser models. FastAPI handles edge detection, color analysis and color tracking. Keep browser models usable when the API is slow or offline.
 
 ## Run locally
 
@@ -36,6 +36,8 @@ Reuse an existing virtual environment by starting at the activation step inside 
 - **UI** — Read `design.md` before changing layouts. Shared styles live in `client/app/globals.css`. Preserve keyboard control of the comparison slider, mobile input-before-result order and access to navigation during loading or errors.
 
 ## Data and camera behavior
+
+- Text projects save explicitly to localStorage. CSV importers share `features/shared/csv.ts` and apply separate limits. Keep text, table and audio processing local. Capture microphone audio only on request and release the stream after capture or cancellation.
 
 - Keep image classifier photos and training on the device. Projects persist in IndexedDB. A project ZIP includes photos and can restore a project. A model ZIP contains only the classifier and labels. See `README.md` for preprocessing and export details.
 - Start the camera only on user action. Color tracking sends frames to FastAPI. Stop media tracks and cancel processing loops when the user stops the camera or leaves the page.

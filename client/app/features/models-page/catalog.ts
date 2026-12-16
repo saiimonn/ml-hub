@@ -8,6 +8,38 @@ export type View = keyof typeof views;
 
 export const localModels = [
   {
+    id: "network-playground",
+    name: "Neural network playground",
+    description: "Train a network and watch its decision boundary change",
+    inputs: ["Points"],
+    category: "trainable",
+    visualize: true,
+  },
+  {
+    id: "embedding-explorer",
+    name: "Embedding explorer",
+    description: "Find related sentences and compare their positions on a map",
+    inputs: ["Text"],
+    category: "analytical",
+    visualize: true,
+  },
+  {
+    id: "audio-classifier",
+    name: "Audio classifier",
+    description: "Teach a model to distinguish two sounds",
+    inputs: ["Audio"],
+    category: "trainable",
+    visualize: true,
+  },
+  {
+    id: "decision-tree",
+    name: "Decision tree",
+    description: "Train on tabular data and trace the rules behind a prediction",
+    inputs: ["CSV"],
+    category: "trainable",
+    visualize: true,
+  },
+  {
     id: "sentiment-analysis",
     name: "Sentiment analysis",
     description: "See how phrases change a review’s tone",
@@ -33,8 +65,8 @@ export const localModels = [
   {
     id: "text-classifier",
     name: "Text classifier",
-    description: "Train with your own example messages",
-    inputs: ["Text"],
+    description: "Train on labeled messages and save your projects",
+    inputs: ["Text", "CSV"],
     category: "trainable",
   },
   {
