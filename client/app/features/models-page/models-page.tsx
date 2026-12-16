@@ -30,6 +30,16 @@ const ModelsPage = async({ filter }: ModelsPageProps) => {
     }
   }
   if (filter !== "analytical") models.push({
+    id: "gesture-classifier",
+    name: "Gesture Classifier",
+    description: "Teach your camera to recognize custom hand poses using live examples.",
+    version: "1.0",
+    category: "trainable",
+    type: "Vision",
+    inputType: "camera",
+    outputType: "classification",
+  });
+  if (filter !== "analytical") models.push({
     id: "image-classifier",
     name: "Image Classifier",
     description: "Teach a model to recognize your own categories using photos or a webcam.",
