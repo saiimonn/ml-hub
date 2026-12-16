@@ -1,5 +1,6 @@
 "use client";
 
+import Projects from "./projects";
 import { useRef, useState } from "react";
 import { predict, starter, train, validate, type Group } from "./model";
 
@@ -34,6 +35,19 @@ export default function TextClassifier() {
   }
 
   return (
+    <>
+      <Projects
+        draft={{
+          groups: groups.map(({ name, examples }) => ({ name, examples })),
+          message,
+          trained: !!model,
+        }}
+        restore={data => {
+          setGroups(data.groups.map((group, id) => ({ ...group, id })));
+          setMessage(data.message);
+          setModel(data.trained ? train(data.groups) : null);
+        }}
+      />
     <div className="two-up">
       <section className="panel">
         <h2>Training examples</h2>
@@ -203,5 +217,6 @@ export default function TextClassifier() {
         </div>
       </section>
     </div>
+    </>
   );
 }
