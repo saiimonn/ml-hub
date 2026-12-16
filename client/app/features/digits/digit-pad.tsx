@@ -5,8 +5,7 @@ import { normalize, predict } from "./model";
 
 const size = 360;
 type Point = [number, number];
-const button =
-  "rounded-lg border border-neutral-300 px-5 py-2 font-semibold enabled:cursor-pointer enabled:hover:border-purple-500 enabled:active:opacity-70 disabled:opacity-40 dark:border-neutral-600";
+const button = "button secondary";
 
 export default function DigitPad() {
   const pad = useRef<HTMLCanvasElement>(null);
@@ -71,10 +70,10 @@ export default function DigitPad() {
   const scores = weights && pixels ? predict(pixels, weights) : null;
   const best = scores ? scores.indexOf(Math.max(...scores)) : null;
   return (
-    <div className="mx-auto grid max-w-4xl md:grid-cols-2 gap-14 pb-10">
-      <section>
-        <h2 className="mb-4 text-xl font-bold">Drawing pad</h2>
-        <div className="relative overflow-hidden rounded-2xl bg-neutral-950 ring-1 ring-neutral-700">
+    <div className="two-up">
+      <section className="panel">
+        <h2>Drawing pad</h2>
+        <div className="relative mx-auto max-w-[28rem] overflow-hidden rounded-lg bg-neutral-950 ring-1 ring-neutral-700">
           <canvas
             ref={pad}
             width={size}
@@ -99,7 +98,7 @@ export default function DigitPad() {
             </span>
           )}
         </div>
-        <div className="mt-4 flex justify-between">
+        <div className="mt-4 mx-auto max-w-[28rem] flex flex-wrap gap-2 justify-between">
           <button
             className={button}
             disabled={!pixels}
@@ -124,10 +123,10 @@ export default function DigitPad() {
           </button>
         </div>
       </section>
-      <section>
-        <h2 className="mb-4 text-xl font-bold">Prediction</h2>
-        <div className="mb-5 flex items-center justify-between">
-          <div role="status" className="flex items-baseline gap-4">
+      <section className="panel">
+        <h2>Prediction</h2>
+        <div className="mb-5 flex flex-wrap gap-2 items-center justify-between">
+          <div role="status" className="flex flex-wrap items-baseline gap-2">
             {failed ? (
               <button
                 className={button}
@@ -144,8 +143,8 @@ export default function DigitPad() {
               "Waiting for a digit"
             ) : (
               <>
-                <strong className="text-7xl font-black">{best}</strong>
-                <span className="text-xl font-semibold text-purple-700 dark:text-purple-400">
+                <strong className="text-6xl font-medium">{best}</strong>
+                <span className="text-xl font-medium text-[var(--accent)]">
                   {Math.round(scores![best] * 100)}%
                 </span>
               </>
@@ -159,7 +158,9 @@ export default function DigitPad() {
               className="mx-auto size-16 rounded bg-neutral-950 [image-rendering:pixelated]"
               aria-label="Normalized drawing"
             />
-            <figcaption className="mt-1 text-sm">28 × 28 input</figcaption>
+            <figcaption className="mt-1 text-sm text-[var(--muted)]">
+              28 × 28 input
+            </figcaption>
           </figure>
         </div>
         <ol className="space-y-2 tabular-nums">
@@ -172,8 +173,8 @@ export default function DigitPad() {
                   <div
                     className={
                       digit === best
-                        ? "h-full bg-purple-600"
-                        : "h-full bg-purple-400"
+                        ? "h-full bg-[var(--accent)]"
+                        : "h-full bg-neutral-500"
                     }
                     style={{ width: percent + "%" }}
                   />
@@ -185,7 +186,7 @@ export default function DigitPad() {
             );
           })}
         </ol>
-        <p className="mt-5 text-neutral-600 dark:text-neutral-300">
+        <p className="mt-5 text-sm text-[var(--muted)]">
           Trained on MNIST. Even a doodle gets a score, so try drawing a large,
           centered digit.
         </p>

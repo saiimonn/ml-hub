@@ -1,81 +1,98 @@
-"use client"
+"use client";
 import { useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { usePathname } from "next/navigation";
 
-const Nav = () => {
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-
+export default function Nav() {
+  const [open, setOpen] = useState(false);
+  const path = usePathname();
   return (
-    <nav className="w-full flex justify-between items-center p-4 relative z-50">
-      <div className="px-4">
-        <Link href="/">
-          <h1 className="text-2xl font-black hover:text-purple-500/90 transition-colors ease-in">
-            ML-Hub
-          </h1>
+    <header className="mast">
+      <nav
+        className="wrap"
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            setOpen(false);
+            document.getElementById("menu")?.focus();
+          }
+        }}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+        }}
+      >
+        <Link href="/" className="brand" onClick={() => setOpen(false)}>
+          <svg
+            width="32"
+            height="32"
+            viewBox="0 0 32 32"
+            fill="currentColor"
+            aria-hidden
+          >
+            <path d="M1 25 10 7h6L7 25zm9 0 9-18h6l-9 18zm9 0 9-18 3 6-6 12z" />
+          </svg>
+          ML Hub
         </Link>
-      </div>
-
-      <div className="flex items-center space-x-8 px-4 text-md font-bold">
-        <div 
-          className="relative"
-          onMouseEnter={() => setIsDropdownOpen(true)}
-          onMouseLeave={() => setIsDropdownOpen(false)}
+        <button
+          id="menu"
+          aria-expanded={open}
+          aria-controls="navigation"
+          onClick={() => setOpen(!open)}
         >
-          <button className="flex items-center gap-1 transition-colors py-2">
+          Menu{" "}
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 18 18"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            aria-hidden
+          >
+            <path d={open ? "M3 3l12 12M3 15 15 3" : "M2 6h14M2 12h14"} />
+          </svg>
+        </button>
+        <div id="navigation" className={open ? "open" : ""}>
+          <Link
+            href="/"
+            onClick={() => setOpen(false)}
+            aria-current={path === "/" ? "page" : undefined}
+          >
+            Home
+          </Link>
+          <Link
+            href="/playground"
+            onClick={() => setOpen(false)}
+            aria-current={path === "/playground" ? "page" : undefined}
+          >
+            Workbench
+          </Link>
+          <Link
+            href="/models"
+            onClick={() => setOpen(false)}
+            aria-current={path.startsWith("/models") ? "page" : undefined}
+          >
             Models
-            <svg 
-              className={`w-4 h-4 transition-transform duration-200 ${isDropdownOpen ? 'rotate-180' : ''}`} 
-              fill="none" 
-              stroke="currentColor" 
+          </Link>
+          <a
+            className="github"
+            href="https://github.com/saiimonn/mlfolio"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub repository"
+          >
+            <svg
+              width="19"
+              height="19"
               viewBox="0 0 24 24"
+              fill="currentColor"
+              aria-hidden
             >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              <path d="M12 .7A11.6 11.6 0 0 0 8.33 23.3c.58.1.8-.25.8-.56v-2.16c-3.24.7-3.92-1.38-3.92-1.38-.53-1.34-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.26 3.4.96.1-.76.4-1.26.74-1.55-2.58-.3-5.3-1.29-5.3-5.75 0-1.27.45-2.31 1.2-3.13-.12-.3-.52-1.48.12-3.08 0 0 .98-.31 3.2 1.2a11.1 11.1 0 0 1 5.82 0c2.22-1.51 3.2-1.2 3.2-1.2.64 1.6.24 2.78.12 3.08a4.5 4.5 0 0 1 1.2 3.13c0 4.47-2.72 5.45-5.31 5.74.42.36.79 1.07.79 2.16v3.19c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z" />
             </svg>
-          </button>
-
-          <AnimatePresence>
-            {isDropdownOpen && (
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 10 }}
-                className="absolute -left-20 mt-1 w-56 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-xl p-2 flex flex-col gap-1"
-              >
-                <Link 
-                href = "/models/"
-                className = "px-4 py-3 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg transition-colors flex flex-col"
-                >
-                  <span className="text-neutral-900 dark:text-white">All Models</span>
-                </Link>
-                <Link 
-                  href="/models/analytical" 
-                  className="px-4 py-3 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg transition-colors flex flex-col"
-                >
-                  <span className="text-neutral-900 dark:text-white">Analytical Models</span>
-                  <span className="text-[10px] text-neutral-400 normal-case font-medium">Pre-trained computer vision & NLP</span>
-                </Link>
-                <Link 
-                  href="/models/trainable" 
-                  className="px-4 py-3 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg transition-colors flex flex-col"
-                >
-                  <span className="text-neutral-900 dark:text-white">Trainable Models</span>
-                  <span className="text-[10px] text-neutral-400 normal-case font-medium">Custom training & fine-tuning</span>
-                </Link>
-              </motion.div>
-            )}
-          </AnimatePresence>
+            <span>GitHub ↗</span>
+          </a>
         </div>
-
-        <Link 
-          href="https://github.com/saiimonn/ml-hub" 
-          target="_blank"
-        >
-          Github
-        </Link>
-      </div>
-    </nav>
+      </nav>
+    </header>
   );
-};
-
-export default Nav;
+}
