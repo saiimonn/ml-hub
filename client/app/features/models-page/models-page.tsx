@@ -10,7 +10,27 @@ interface ModelsPageProps {
 const ModelsPage = async({ filter }: ModelsPageProps) => {
   let unavailable = false;
   const models = [];
+  if (filter !== "trainable") models.push({
+    id: "object-detection",
+    name: "Object Detection",
+    description: "Locate everyday objects in a photo or live camera feed with labeled boxes and confidence scores.",
+    version: "1.0",
+    category: "analytical",
+    type: "Vision",
+    inputType: "image",
+    outputType: "detections",
+  });
   if (filter !== "trainable") {
+    models.push({
+      id: "sign-language",
+      name: "ASL Fingerspelling",
+      description: "Spell a message with one hand using 24 static ASL letters and an editable keyboard.",
+      version: "1.0",
+      category: "analytical",
+      type: "Vision",
+      inputType: "camera",
+      outputType: "text",
+    });
     await connection();
     try {
       const remote = await GetModels();
@@ -19,6 +39,16 @@ const ModelsPage = async({ filter }: ModelsPageProps) => {
       unavailable = true;
     }
   }
+  if (filter !== "analytical") models.push({
+    id: "gesture-classifier",
+    name: "Gesture Classifier",
+    description: "Teach your camera to recognize custom hand poses using live examples.",
+    version: "1.0",
+    category: "trainable",
+    type: "Vision",
+    inputType: "camera",
+    outputType: "classification",
+  });
   if (filter !== "analytical") models.push({
     id: "image-classifier",
     name: "Image Classifier",
@@ -30,6 +60,17 @@ const ModelsPage = async({ filter }: ModelsPageProps) => {
     outputType: "classification",
   });
   
+  if (filter !== "trainable") models.push({
+    id: "digit-recognition",
+    name: "Digit Recognition",
+    description: "Draw a handwritten digit and watch a neural network score all ten possibilities.",
+    version: "1.0",
+    category: "analytical",
+    type: "Vision",
+    inputType: "drawing",
+    outputType: "classification",
+  });
+
   const headerContent = {
     analytical: {
       title: "Analytical Models",
@@ -61,7 +102,7 @@ const ModelsPage = async({ filter }: ModelsPageProps) => {
 
       {unavailable && (
         <p role="status" className="mb-6 text-center">
-          Analytical models are unavailable. Refresh to try again.
+          Some server models are unavailable. Refresh to try again.
         </p>
       )}
       {models.length > 0 ? (
