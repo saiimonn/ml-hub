@@ -120,6 +120,14 @@ With both servers running, run `node scripts/check-analysis.mjs` from `client/`.
 To check a deployment, append its frontend URL. This submits a synthetic test
 image to all three analysis models without using a camera or personal photos.
 
+## Release checks
+
+**Pages and API** runs on pull requests, merge queues and pushes to main. It checks lint, unit tests and a production build. Chromium exercises every catalog entry against a local FastAPI server at desktop and narrow phone widths. A simulated outage checks that a saved comparison survives and a retry produces a real edge map. All three server models also receive a synthetic image. Adding a model requires a matching entry in `client/e2e/pages.spec.mjs`.
+
+To reproduce from `client/`, activate the Python environment with the server requirements installed. Set `NEXT_PUBLIC_API_BASE_URL` to `http://127.0.0.1:8000/api` before building. Run `npm ci`, `npx playwright install chromium`, `npm run build` and `npm run test:e2e`. Leave ports 3100 and 8000 free. Playwright starts and stops both servers. Failed CI runs retain browser traces and screenshots for seven days.
+
+**Production smoke** runs the desktop checks against the public site after a successful Vercel production deployment. To repeat it, run the workflow manually on main in GitHub Actions. It uses the bundled car photo and a generated image. A failure reports a problem on the live site and does not roll back a release. Camera permission and live hardware still need manual testing.
+
 ## Project Structure
 
 ```
