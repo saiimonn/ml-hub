@@ -24,3 +24,32 @@ test("change rate, see overshoot and restart descent", async ({ page }) => {
   expect(await page.pageErrors()).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test("speed changes reschedule descent and reset cancels a pending step", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+  await page.goto("/models/gradient-descent");
+  await page.clock.pauseAt(new Date("2026-01-01T00:01:00Z"));
+  const button = name => page.getByRole("button", { name, exact: true });
+  const speed = page.getByRole("combobox", { name: "Speed" });
+  const steps = page.locator("main dd").first();
+
+  await expect(speed).toHaveValue("350");
+  await speed.selectOption({ label: "Slow" });
+  await button("Start descent").click();
+  await expect(button("Step")).toBeDisabled();
+  await page.clock.runFor(400);
+  await expect(steps).toHaveText("0");
+  await speed.selectOption({ label: "Fast" });
+  await page.clock.runFor(100);
+  await expect(steps).toHaveText("1");
+  await button("Pause").click();
+  await page.clock.runFor(1000);
+  await expect(steps).toHaveText("1");
+  await button("Resume").click();
+  await button("Reset").click();
+  await page.clock.runFor(1000);
+  await expect(steps).toHaveText("0");
+  await expect(speed).toHaveValue("90");
+  await expect(button("Start descent")).toBeEnabled();
+  expect(await page.pageErrors()).toEqual([]);
+});

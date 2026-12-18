@@ -47,3 +47,33 @@ test("step, pause and regroup edited points in K-means", async ({ page }) => {
     ),
   ).toBeLessThanOrEqual(0);
 });
+
+test("editing the map stops playback and resetting preserves the speed", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+  await page.goto("/models/k-means");
+  await page.clock.pauseAt(new Date("2026-01-01T00:01:00Z"));
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  const speed = page.getByRole("combobox", { name: "Speed" });
+  const phase = page.locator("main dd").last();
+
+  await expect(speed).toHaveValue("1");
+  await speed.selectOption("0.5");
+  await button("Run").click();
+  await expect(button("Step")).toBeDisabled();
+  await page.clock.runFor(1200);
+  await expect(phase).toHaveText("ready");
+  await speed.selectOption("4");
+  await page.clock.runFor(300);
+  await expect(phase).toHaveText("assigned");
+  await button("Use map").click();
+  await page.clock.runFor(2200);
+  await expect(phase).toHaveText("assigned");
+  await button("Run").click();
+  await expect(button("Use map")).toBeVisible();
+  await button("Reset").click();
+  await page.clock.runFor(1000);
+  await expect(phase).toHaveText("ready");
+  await expect(speed).toHaveValue("4");
+  await expect(button("Step")).toBeEnabled();
+  expect(await page.pageErrors()).toEqual([]);
+});
