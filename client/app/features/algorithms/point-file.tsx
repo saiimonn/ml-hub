@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import { useHydrated } from "../shared/use-hydrated";
 import { parseLabeledCSV, parsePointCSV, pointFileLimit, regressionLimit, type LabeledPoint } from "./datasets";
 import type { Point } from "./plot";
 
@@ -10,6 +11,7 @@ type Props =
 
 // Change the React key when resetting a lesson to clear errors and discard pending reads.
 export default function PointFile(props: Props) {
+  const ready = useHydrated();
   const help = useId();
   const latest = useRef(0);
   const [error, setError] = useState("");
@@ -44,9 +46,9 @@ export default function PointFile(props: Props) {
 
   return (
     <div className="min-w-0">
-      <label className="button secondary w-fit cursor-pointer focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-[var(--accent)]">
+      <label className="button secondary w-fit cursor-pointer has-disabled:cursor-wait has-disabled:opacity-50 focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-[var(--accent)]">
         Import CSV
-        <input type="file" accept=".csv,text/csv" className="sr-only"
+        <input type="file" accept=".csv,text/csv" className="sr-only" disabled={!ready}
           aria-label="Import CSV" aria-describedby={help} onChange={e => read(e.currentTarget)} />
       </label>
       <p id={help} className="algo-note mt-2">

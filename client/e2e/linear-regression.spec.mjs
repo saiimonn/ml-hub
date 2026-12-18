@@ -3,6 +3,7 @@ import { test, expect } from "@playwright/test";
 test("an outlier shifts the line and removing it restores the prediction", async ({ page }) => {
   await page.goto("/models/linear-regression");
   const button = name => page.getByRole("button", { name, exact: true });
+  await expect(page.getByLabel("Import CSV", { exact: true })).toBeEnabled();
   const result = page.getByRole("status");
   const initial = await result.innerText();
   await button("Add outlier").click();
@@ -29,6 +30,7 @@ test("CSV import keeps the last valid dataset and reset restores it", async ({ p
   const result = page.getByRole("status");
   const dataset = page.getByRole("combobox", { name: "Dataset" });
   const reset = page.getByRole("button", { name: "Reset", exact: true });
+  await expect(file).toBeEnabled();
   await file.setInputFiles(csv("x,y\n0,0\n100,100"));
   await expect(result).toHaveText("Predicted Y · 60.00");
   await expect(dataset).toHaveValue("Imported");
@@ -65,6 +67,7 @@ test("reset and newer files supersede pending reads", async ({ page }) => {
   await page.goto("/models/linear-regression");
   const file = page.getByLabel("Import CSV", { exact: true });
   const result = page.getByRole("status");
+  await expect(file).toBeEnabled();
   const initial = await result.innerText();
   await file.setInputFiles(csv("", "slow.csv"));
   await page.getByRole("button", { name: "Reset", exact: true }).click();
@@ -76,4 +79,12 @@ test("reset and newer files supersede pending reads", async ({ page }) => {
   await page.evaluate(() => window.finishRead());
   await expect(result).toHaveText("Predicted Y · 10.00");
   expect(await page.pageErrors()).toEqual([]);
+});
+
+test.describe("before the lesson scripts load", () => {
+  test.use({ javaScriptEnabled: false });
+  test("the CSV picker cannot discard an early file selection", async ({ page }) => {
+    await page.goto("/models/linear-regression");
+    await expect(page.locator('input[type="file"][aria-label="Import CSV"]')).toBeDisabled();
+  });
 });

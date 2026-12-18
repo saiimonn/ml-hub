@@ -6,8 +6,8 @@ import {
   createContext,
   useContext,
   useState,
-  useSyncExternalStore,
 } from "react";
+import { useHydrated } from "../shared/use-hydrated";
 import { createPortal } from "react-dom";
 import type { Model } from "./types/models-page.types";
 import Preview from "./preview";
@@ -64,13 +64,9 @@ export function ModelIndex({ children, initial }: { children: React.ReactNode; i
   );
 }
 
-const subscribe = () => () => {};
-const onClient = () => true;
-const onServer = () => false;
-
 export function ModelLink({ model }: { model: Entry }) {
   // Streamed rows can hydrate after the preview stage has mounted.
-  const hydrated = useSyncExternalStore(subscribe, onClient, onServer);
+  const hydrated = useHydrated();
   const { active, select, stage } = useContext(Selection)!;
   return (
     <Link
