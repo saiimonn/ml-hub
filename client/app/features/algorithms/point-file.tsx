@@ -44,7 +44,7 @@ export default function PointFile(props: Props) {
 
   return (
     <div className="min-w-0">
-      <label className="button secondary w-fit cursor-pointer">
+      <label className="button secondary w-fit cursor-pointer focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-[var(--accent)]">
         Import CSV
         <input type="file" accept=".csv,text/csv" className="sr-only"
           aria-label="Import CSV" aria-describedby={help} onChange={e => read(e.currentTarget)} />

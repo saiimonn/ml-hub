@@ -7,7 +7,7 @@ test("paired classifiers share coordinates, data and reset state", async ({ page
   const maps = page.getByRole("img", { name: /predicts/ });
   await expect(maps).toHaveCount(2);
   await button("Find disagreement").click();
-  await expect(page.getByText(/Models disagree at/)).toBeVisible();
+  await expect(page.getByText(/Models disagree · [AB] vs [AB] at/)).toBeVisible();
   const labels = await maps.evaluateAll(nodes => nodes.map(n => n.getAttribute("aria-label").split("predicts ")[1]));
   expect(labels[0][0]).not.toBe(labels[1][0]);
   expect(labels[0].slice(1)).toBe(labels[1].slice(1));

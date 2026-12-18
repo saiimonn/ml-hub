@@ -1,4 +1,5 @@
 import { parseCsv } from "../shared/csv.ts";
+import { randomSource } from "./random.ts";
 import type { Point } from "./plot";
 
 export type LabeledPoint = { x: number; y: number; label: "A" | "B" };
@@ -6,12 +7,7 @@ export const regressionLimit = 50;
 export const pointFileLimit = 64 * 1024;
 
 export function generate(pattern: "Clusters" | "Rings" | "XOR", seed: number): LabeledPoint[] {
-  // A local 32-bit generator keeps examples repeatable across lessons and devices.
-  let state = seed >>> 0;
-  function random() {
-    state = (Math.imul(1664525, state) + 1013904223) >>> 0;
-    return state / 4294967296;
-  }
+  const random = randomSource(seed);
 
   const round = (value: number) => Math.round(value * 10) / 10;
   return Array.from({ length: 80 }, (_, i): LabeledPoint => {

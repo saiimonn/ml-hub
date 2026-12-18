@@ -43,10 +43,11 @@ export function decisionMap(predict: Predictor) {
   const labels: LabeledPoint["label"][] = [];
   const regions = decisionRegions(point => {
     const label = predict(point);
-    labels.push(label);
+    labels[point.y * 101 + point.x] = label;
     return label;
   });
-  return { labels, regions };
+  const at = ({ x, y }: Point) => labels[y * 101 + x];
+  return { labels, regions, at };
 }
 
 export function differences(left: ReturnType<typeof decisionMap>, right: ReturnType<typeof decisionMap>) {

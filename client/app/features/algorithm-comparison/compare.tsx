@@ -35,7 +35,7 @@ function ComparisonPanel({ side, settings, change, result, points, query, move }
   const { method, value } = settings;
   const knn = method === names[0];
   const parameter = knn ? "Neighbors" : "Max depth";
-  const prediction = result.map.labels[query.y * 101 + query.x];
+  const prediction = result.map.at(query);
   return (
     <section className="panel" aria-label={side + " classifier"}>
       <div className="algo-controls">
@@ -91,8 +91,8 @@ export default function Compare() {
   const differing = useMemo(() => differences(first.map, second.map), [first, second]);
   const [cursor, setCursor] = useState(0);
   const matches = first.outcomes.filter((label, i) => label === second.outcomes[i]).length;
-  const position = query.y * 101 + query.x;
-  const same = first.map.labels[position] === second.map.labels[position];
+  const a = first.map.at(query);
+  const b = second.map.at(query);
 
   function select(next: Pattern, nextSeed: number) {
     setPattern(next);
@@ -142,7 +142,7 @@ export default function Compare() {
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
           <p aria-live="polite" className="text-xl tabular-nums">
-            {same ? "Both predict " + first.map.labels[position] : "Models disagree"} at ({query.x}, {query.y})
+            {a === b ? "Both predict " + a : "Models disagree · " + a + " vs " + b} at ({query.x}, {query.y})
           </p>
           <p className="algo-note">Same prediction on {matches} of {data.test.length} test points.</p>
         </div>
