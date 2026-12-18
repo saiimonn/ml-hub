@@ -25,7 +25,9 @@ test("paired classifiers share coordinates, data and reset state", async ({ page
   expect(coordinates[0]).toEqual(coordinates[1]);
   expect(coordinates[0]).not.toEqual("(51, 50)");
   await page.getByText("Use your own CSV").click();
-  const upload = text => page.getByLabel("Import CSV").setInputFiles({
+  const file = page.getByLabel("Import CSV");
+  await expect(file).toBeEnabled();
+  const upload = text => file.setInputFiles({
     name: "sample.csv", mimeType: "text/csv", buffer: Buffer.from(text),
   });
   await upload("x,y,label\n" + Array.from({ length: 8 }, (_, i) => [i, i, i < 4 ? "A" : "B"].join(",")).join("\n"));
