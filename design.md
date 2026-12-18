@@ -4,7 +4,8 @@
 
 ## Site map and flow
 
-- The five classical algorithm lessons share a guide and a short experiment. Keep the explanation available above the controls without pushing the chart off the first screen. The guide covers the process, best uses and limitations. Related lessons follow the experiment.
+- Algorithm lessons share a guide and a short experiment. Keep the explanation available above the controls without pushing the chart off the first screen. The guide covers the process, best uses and limitations. Related lessons follow the experiment.
+- In Algorithm comparison, align the maps on equal axes and put model selectors directly above each plot. Keep a shared legend and prediction summary visible before the first map on phones. One query moves in both views, with keyboard sliders below. The test set stays fixed when model settings change.
 - The shared plot uses Cartesian coordinates from 0 to 100. Pair pointer interactions with labeled keyboard controls. The gradient descent surface uses its own parameter axes and an overhead view.
 
 - The library groups tasks under All, Explore, Train and Visualize. The input filter stays in the URL and carries across compatible tasks. Each entry identifies the input and whether processing happens on the device or on the analysis server.

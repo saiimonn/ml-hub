@@ -5,17 +5,9 @@ import {
   type Column,
 } from "../decision-tree/model.ts";
 
-type Tree = ReturnType<typeof grow>;
+import { randomSource } from "../algorithms/random.ts";
 
-// Mulberry32 keeps server rendering and every replay of a seed in sync.
-function randomSource(seed: number) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    x ^= x + Math.imul(x ^ (x >>> 7), 61 | x);
-    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
-  };
-}
+type Tree = ReturnType<typeof grow>;
 
 export function vote(trees: Tree[], row: string[]) {
   const paths = trees.map((tree) => predict(tree, row));
@@ -36,6 +28,30 @@ export function trainForest(
   depth: number,
   seed: number,
 ) {
+  const { training, test } = trainingSplit(rows, target, features);
+  const forest = fitForest(training, target, features, count, depth, seed);
+  const single = grow(training, target, () => features, depth);
+  return {
+    single,
+    ...forest,
+    tested: test.length,
+    singleCorrect: test.filter(
+      (row) => predict(single, row).leaf.label === row[target],
+    ).length,
+    correct: test.filter((row) => vote(forest.trees, row).label === row[target])
+      .length,
+  };
+}
+
+// Comparisons already have a shared test set. Never split their training rows again.
+export function fitForest(
+  training: string[][],
+  target: number,
+  features: Column[],
+  count: number,
+  depth: number,
+  seed: number,
+) {
   if (
     !Number.isInteger(count) ||
     count < 1 ||
@@ -45,8 +61,6 @@ export function trainForest(
     depth > 5
   )
     throw new Error("Use 1 to 25 trees and a depth of 1 to 5.");
-  const { training, test } = trainingSplit(rows, target, features);
-  const single = grow(training, target, () => features, depth);
   const random = randomSource(seed);
   const draw = (length: number) => Math.floor(random() * length);
   const width = Math.round(Math.sqrt(features.length));
@@ -77,17 +91,5 @@ export function trainForest(
   const importance = [...gains]
     .sort((a, b) => b[1] - a[1])
     .map(([index, value]) => ({ index, share: sum ? value / sum : 0 }));
-  return {
-    single,
-    trees,
-    distinct,
-    width,
-    importance,
-    tested: test.length,
-    singleCorrect: test.filter(
-      (row) => predict(single, row).leaf.label === row[target],
-    ).length,
-    correct: test.filter((row) => vote(trees, row).label === row[target])
-      .length,
-  };
+  return { trees, distinct, width, importance };
 }

@@ -14,11 +14,14 @@ Choose [Visualize](https://mlfolio-sai.vercel.app/models/visualize) to start a l
 
 | Question | Try this |
 | --- | --- |
-| How can a single point change a forecast? | [Linear regression](https://mlfolio-sai.vercel.app/models/linear-regression) fits a line to editable observations. Add an outlier and compare the error. |
+| Where do classifiers disagree? | [Algorithm comparison](https://mlfolio-sai.vercel.app/models/algorithm-comparison) fits two models on the same training rows. Compare neighbor votes, a tree or a nine-tree forest on the same held-out points. |
+| How can a single point change a forecast? | [Linear regression](https://mlfolio-sai.vercel.app/models/linear-regression) fits a line to editable observations or an imported CSV. Add an outlier and compare the error. |
 | Why might training get worse? | [Gradient descent](https://mlfolio-sai.vercel.app/models/gradient-descent) shows the optimizer on three loss surfaces. Compare small and large steps. |
 | Which examples decide a label? | [K-nearest neighbors](https://mlfolio-sai.vercel.app/models/knn) shows distances and votes. Change the distance metric or K. |
 | How do groups form without labels? | [K-means clustering](https://mlfolio-sai.vercel.app/models/k-means) alternates between assigning points and moving the centers. |
 | Is a forest better than one tree? | [Random forest](https://mlfolio-sai.vercel.app/models/random-forest) compares both on the same table and shows each vote. Try the picnic data or a CSV. |
+
+Point CSVs stay in the browser. Use numeric coordinates from 0 through 100 and a file up to 64 KB. Regression expects `x,y` and 2–50 rows. Comparison expects `x,y,label` and 8–150 rows with at least two examples each of A and B. A fixed shuffle reserves about 20% of each class for testing, with a minimum of one per class. Duplicate observations can appear on both sides of the split.
 
 ## Find a model
 
