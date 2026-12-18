@@ -2,9 +2,8 @@
 
 import { useMemo, useState } from "react";
 import Plot, { type Point } from "../algorithms/plot";
+import RegionMap, { regionColors as colors } from "../algorithms/region-map";
 import { classify, initialQuery, regions, samples, type Metric } from "./model";
-
-const colors = { A: "#c7a5ff", B: "#56dec6", tie: "#bec2cd" };
 
 function MapView({ query, place, metric, k, result }: {
   query: Point;
@@ -21,13 +20,7 @@ function MapView({ query, place, metric, k, result }: {
       label={`Decision regions with ${k} neighbors linked to the query at (${x}, ${y}). X increases right and Y increases up.`}
       onPlace={place}
       onMove={place}
-      background={
-        <g opacity=".24" shapeRendering="crispEdges">
-          <path d={paths.A} fill={colors.A} />
-          <path d={paths.B} fill={colors.B} />
-          {paths.tie && <path d={paths.tie} fill={colors.tie} />}
-        </g>
-      }
+      background={<RegionMap regions={paths} />}
     >
       <defs>
         <clipPath id="knn-bounds"><rect width="100" height="100" /></clipPath>

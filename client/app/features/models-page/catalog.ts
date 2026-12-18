@@ -17,10 +17,17 @@ type LocalModel = {
 
 export const algorithms: LocalModel[] = [
   {
+    id: "algorithm-comparison",
+    name: "Algorithm comparison",
+    description: "Find where two classifiers disagree on the same data",
+    inputs: ["Points", "CSV"],
+    category: "trainable",
+  },
+  {
     id: "linear-regression",
     name: "Linear regression",
     description: "Move a point and see what pulls the fitted line off course",
-    inputs: ["Points"],
+    inputs: ["Points", "CSV"],
     category: "trainable",
   },
   {

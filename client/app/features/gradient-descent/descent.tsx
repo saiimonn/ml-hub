@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
+import Metrics from "../algorithms/metrics";
+import Playback from "../algorithms/playback";
 import { evaluate, step, stopReason, type Landscape, type Position } from "./model";
 import Surface from "./surface";
 
@@ -11,54 +13,43 @@ const fmt = (v: number) => Math.abs(v) < 0.0005 ? "0" : v.toFixed(3);
 export default function Descent() {
   const [shape, setShape] = useState<Landscape>("Valley");
   const [history, setHistory] = useState(() => [evaluate("Valley", start)]);
-  const [running, setRunning] = useState(false);
+  const [playing, setPlaying] = useState(false);
   const [rate, setRate] = useState(0.1);
-  const [speed, setSpeed] = useState(350);
   const [top, setTop] = useState(false);
   const first = history[0];
   const count = history.length - 1;
   const last = history[count];
   const reason = stopReason(shape, last, count);
+  const running = playing && !reason;
   const peak = Math.max(0.000001, ...history.map(p => p.loss));
 
-  useEffect(() => {
-    if (!running || reason) return;
-    const timer = window.setTimeout(() => {
-      const next = step(shape, last, rate);
-      setHistory([...history, next]);
-      if (stopReason(shape, next, history.length)) setRunning(false);
-    }, speed);
-    return () => window.clearTimeout(timer);
-  }, [running, reason, shape, last, rate, history, speed]);
+  const advance = useCallback(() => {
+    setHistory([...history, step(shape, last, rate)]);
+  }, [history, shape, last, rate]);
 
   function reset(position: Position, landscape = shape) {
-    setRunning(false);
+    setPlaying(false);
     setShape(landscape);
     setHistory([evaluate(landscape, position)]);
   }
 
   return (
     <>
-      <div className="algo-controls">
-        <button className="button primary" disabled={!!reason} onClick={() => setRunning(!running)}>
-          {running ? "Pause" : count ? "Resume" : "Start descent"}
-        </button>
-        <button className="button secondary" disabled={running || !!reason}
-          onClick={() => setHistory([...history, step(shape, last, rate)])}>Step</button>
-        <button className="button secondary" onClick={() => reset(first)}>Reset</button>
+      <Playback
+        running={running}
+        done={!!reason}
+        playLabel={count ? "Resume" : "Start descent"}
+        pace="named"
+        onToggle={() => setPlaying(!running)}
+        onStep={advance}
+        onReset={() => reset(first)}
+      >
         <label>Surface
           <select value={shape} onChange={e => reset(first, e.target.value as Landscape)}>
             {Object.keys(equations).map(name => <option key={name}>{name}</option>)}
           </select>
         </label>
-        <label>Speed
-          <select value={speed} onChange={e => setSpeed(+e.target.value)}>
-            <option value="800">Slow</option>
-            <option value="350">Normal</option>
-            <option value="90">Fast</option>
-          </select>
-        </label>
-      </div>
+      </Playback>
       <div className="algo-grid">
         <section className="panel">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -67,11 +58,11 @@ export default function Descent() {
               {top ? "3D view" : "Top view"}
             </button>
           </div>
-          <dl className="algo-values">
-            <div><dt>Step</dt><dd>{count}</dd></div>
-            <div><dt>Loss</dt><dd>{fmt(last.loss)}</dd></div>
-            <div><dt>Gradient size</dt><dd>{fmt(Math.hypot(last.dx, last.dy))}</dd></div>
-          </dl>
+          <Metrics running={running} items={[
+            { label: "Step", value: count },
+            { label: "Loss", value: fmt(last.loss) },
+            { label: "Gradient size", value: fmt(Math.hypot(last.dx, last.dy)) },
+          ]} />
           <Surface shape={shape} top={top} history={history} />
           <p className="algo-note mt-3">Loss = {equations[shape]}. Darker areas are lower. The gold trail shows the steps inside the plot, from −2 to 2 on each axis.</p>
           <p role="status" className="mt-3 text-[var(--accent)]">

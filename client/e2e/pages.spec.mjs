@@ -4,6 +4,7 @@ import { promisify } from "node:util";
 
 // The catalog assertion below makes adding a model without a smoke check fail.
 const models = {
+  "algorithm-comparison": ["Algorithm comparison", "Find disagreement"],
   "random-forest": ["Random forest", "Resample trees"],
   "k-means": ["K-means clustering", "Run"],
   "knn": ["K-nearest neighbors", "Reset example"],
@@ -50,7 +51,7 @@ for (const [id, [title, control]] of Object.entries(models)) {
     await open(page, "/models/" + id, title);
     const action = button(page, control);
     await expect(action).toBeVisible();
-    if (["random-forest", "k-means", "knn", "linear-regression", "gradient-descent"].includes(id)) {
+    if (["algorithm-comparison", "random-forest", "k-means", "knn", "linear-regression", "gradient-descent"].includes(id)) {
       const guide = page.getByText("How it works and when to use it", { exact: true });
       await guide.click();
       for (const name of ["How it works", "Best uses", "Limitations", "Try this"]) {
@@ -107,8 +108,8 @@ test("home, catalog coverage and compatible filters", async ({ page }) => {
     for (const title of titles) await expect(links.filter({ hasText: title })).toHaveCount(1);
   }
   for (const [input, titles] of [
-    ["Points", ["Neural network playground", "Linear regression", "K-means clustering", "K-nearest neighbors"]],
-    ["CSV", ["Decision tree", "Random forest"]],
+    ["Points", ["Algorithm comparison", "Neural network playground", "Linear regression", "K-means clustering", "K-nearest neighbors"]],
+    ["CSV", ["Algorithm comparison", "Linear regression", "Decision tree", "Random forest"]],
     ["Parameters", ["Gradient descent"]],
     ["Audio", ["Audio classifier"]],
   ]) {

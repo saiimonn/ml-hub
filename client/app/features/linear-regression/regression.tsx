@@ -1,16 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import PointFile from "../algorithms/point-file";
+import { regressionLimit } from "../algorithms/datasets";
 import Plot, { type Point } from "../algorithms/plot";
 import { datasets, fit, sample } from "./model";
 
-type Preset = keyof typeof datasets;
-const limit = 50;
+type Preset = keyof typeof datasets | "Imported";
 const fmt = (value: number) => value.toFixed(2);
 
 export default function Regression() {
   const [preset, setPreset] = useState<Preset>("Rising");
   const [data, setData] = useState(() => sample("Rising"));
+  const [imported, setImported] = useState<Point[]>([]);
+  const [revision, setRevision] = useState(0);
   const [index, setIndex] = useState(0);
   const [show, setShow] = useState(true);
   const [x, setX] = useState(60);
@@ -18,11 +21,13 @@ export default function Regression() {
   const point = data[index];
   const y = model?.predict(x);
   const outside = data.every(p => p.x > x) || data.every(p => p.x < x);
-  const full = data.length >= limit;
+  const full = data.length >= regressionLimit;
 
-  function reset(key: Preset) {
+  function reset(key: Preset, uploaded?: Point[]) {
+    if (uploaded) setImported(uploaded);
+    else setRevision(current => current + 1);
     setPreset(key);
-    setData(sample(key));
+    setData(key === "Imported" ? (uploaded ?? imported) : sample(key));
     setIndex(0);
     setX(60);
     setShow(true);
@@ -48,6 +53,7 @@ export default function Regression() {
         <label>Dataset
           <select value={preset} onChange={e => reset(e.target.value as Preset)}>
             {Object.keys(datasets).map(key => <option key={key}>{key}</option>)}
+            {imported.length > 0 && <option>Imported</option>}
           </select>
         </label>
         <button className="button primary" disabled={full}
@@ -133,6 +139,7 @@ export default function Regression() {
                 setIndex(0);
               }}>Remove</button>
             </div>
+            <PointFile key={revision} onLoad={(points: Point[]) => reset("Imported", points)} />
           </section>
         </div>
       </div>

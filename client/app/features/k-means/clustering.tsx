@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
+import Metrics from "../algorithms/metrics";
+import Playback from "../algorithms/playback";
 import Plot, { type Point } from "../algorithms/plot";
 import { advance, inertia, regions, sample, start } from "./model";
 import styles from "./clustering.module.css";
@@ -32,7 +34,6 @@ export default function Clustering() {
   const [points, setPoints] = useState(sample);
   const [state, setState] = useState(() => start(sample, 3));
   const [playing, setPlaying] = useState(false);
-  const [speed, setSpeed] = useState(1);
   const [selected, setSelected] = useState(-1);
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState("");
@@ -45,14 +46,10 @@ export default function Clustering() {
   const editing = points[selected];
   const full = points.length >= 120 && !editing;
 
-  useEffect(() => {
-    if (!running) return;
-    const timer = window.setTimeout(
-      () => setState(advance(points, state)),
-      1000 / speed,
-    );
-    return () => window.clearTimeout(timer);
-  }, [points, state, running, speed]);
+  const step = useCallback(() => {
+    setPlacing(false);
+    setState(advance(points, state));
+  }, [points, state]);
 
   function reset(next = points, count = k) {
     setPlaying(false);
@@ -84,30 +81,18 @@ export default function Clustering() {
 
   return (
     <>
-      <div className="algo-controls">
-        <button
-          className="button primary min-w-20"
-          disabled={done}
-          onClick={() => {
-            setPlacing(false);
-            setPlaying(!running);
-          }}
-        >
-          {running ? "Pause" : "Run"}
-        </button>
-        <button
-          className="button secondary"
-          disabled={running || done}
-          onClick={() => {
-            setPlacing(false);
-            setState(advance(points, state));
-          }}
-        >
-          Step
-        </button>
-        <button className="button secondary" onClick={() => reset()}>
-          Reset
-        </button>
+      <Playback
+        running={running}
+        done={done}
+        playLabel="Run"
+        pace="multiplier"
+        onToggle={() => {
+          setPlacing(false);
+          setPlaying(!running);
+        }}
+        onStep={step}
+        onReset={() => reset()}
+      >
         <label>
           Groups (K)
           <select
@@ -121,20 +106,7 @@ export default function Clustering() {
             ))}
           </select>
         </label>
-        <label>
-          Speed
-          <select
-            value={speed}
-            onChange={(e) => setSpeed(Number(e.target.value))}
-          >
-            {[0.5, 1, 2, 4].map((n) => (
-              <option key={n} value={n}>
-                {n}×
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
+      </Playback>
       <div className="algo-grid">
         <section className="panel">
           <h2>Cluster map</h2>
@@ -227,20 +199,14 @@ export default function Clustering() {
         <div className="grid min-w-0 gap-5">
           <section className="panel">
             <h2>Progress</h2>
-            <dl className="algo-values">
-              <div>
-                <dt>Round</dt>
-                <dd>{round}</dd>
-              </div>
-              <div>
-                <dt>Inertia</dt>
-                <dd>{score === null ? "—" : score.toFixed(1)}</dd>
-              </div>
-              <div>
-                <dt>Phase</dt>
-                <dd className="capitalize">{phase}</dd>
-              </div>
-            </dl>
+            <Metrics
+              running={running}
+              items={[
+                { label: "Round", value: round },
+                { label: "Inertia", value: score === null ? "—" : score.toFixed(1) },
+                { label: "Phase", value: <span className="capitalize">{phase}</span> },
+              ]}
+            />
             <p role="status" className="algo-note">
               {message[phase]}
             </p>

@@ -104,6 +104,25 @@ function Hand({ letter }: { letter: boolean }) {
 }
 
 export default function Preview({ id }: { id: string }) {
+  if (id === "algorithm-comparison")
+    return (
+      <svg className={styles.graph} viewBox="0 0 240 192" aria-hidden="true">
+        <rect width="240" height="192" fill="#14161a" />
+        {[0, 1].map(i => (
+          <g key={i} transform={`translate(${10 + 114 * i} 27)`}>
+            <rect width="106" height="138" rx="6" fill="#1b4041" />
+            <path fill="#493864" d={i ? "M20 34H90V98H20Z" : "M12 59Q32 12 74 40T75 106Q17 121 12 59Z"} />
+            {[[36, 55], [63, 44], [68, 78], [42, 87]].map(([x, y]) => (
+              <circle key={x} cx={x} cy={y} r="5" fill="#c7a5ff" />
+            ))}
+            {[[12, 16], [78, 23], [88, 107], [28, 113]].map(([x, y]) => (
+              <rect key={x} x={x} y={y} width="9" height="9" fill="#56dec6" />
+            ))}
+            <path d="M18 62l8 8-8 8-8-8Z" fill="var(--accent)" stroke="#171721" strokeWidth="2" />
+          </g>
+        ))}
+      </svg>
+    );
   if (id === "linear-regression")
     return (
       <svg className={styles.graph} viewBox="0 0 240 192" aria-hidden="true">
