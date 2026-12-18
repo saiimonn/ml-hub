@@ -34,14 +34,14 @@ test("CSV import keeps the last valid dataset and reset restores it", async ({ p
   await expect(dataset).toHaveValue("Imported");
   await expect(page.getByRole("button", { name: "Remove" })).toBeDisabled();
   await file.setInputFiles(csv("a".repeat(65537)));
-  await expect(page.getByRole("alert")).toContainText("64 KB");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("64 KB");
   await file.setInputFiles(csv("x,y\n0,\n100,15"));
-  await expect(page.getByRole("alert")).toContainText("record 2");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("record 2");
   await expect(result).toHaveText("Predicted Y · 60.00");
   await page.getByRole("button", { name: "Add outlier" }).click();
   await expect(result).not.toHaveText("Predicted Y · 60.00");
   await reset.click();
-  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
   await expect(result).toHaveText("Predicted Y · 60.00");
   await file.setInputFiles(csv("x,y\n" + "1,2\n".repeat(50)));
   await expect(result).toContainText("at least two different X values");
